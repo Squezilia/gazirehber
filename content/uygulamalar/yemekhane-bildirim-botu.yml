@@ -1,0 +1,12 @@
+name: Yemekhane Günlük Menü Bildirim Botu
+developer: Gazi Açık Kaynak Katkıcıları
+description: Sağlık Kültür ve Spor Dairesi (mediko.gazi.edu.tr) aylık yemek listesini otomatik olarak ayrıştırıp her sabah Telegram kanalı veya RSS akışı üzerinden öğrencilere iletmeyi hedefleyen açık kaynak araç fikri.
+sourceType: student-oss
+status: fikir
+platforms:
+  - telegram
+  - rss
+repoUrl: https://github.com/Squezilia/gazirehber
+icon: tools-kitchen-2
+badgeText: Katkıcı Aranıyor
+ctaLabel: Detayları Gör

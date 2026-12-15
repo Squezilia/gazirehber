@@ -1,0 +1,11 @@
+name: Ders Programı Çakışma Planlayıcı
+developer: Gazi Açık Kaynak Katkıcıları
+description: Ders kayıt ve ekle-sil haftalarında seçilen şubeler arasındaki saat çakışmalarını kontrol ederek alternatif haftalık program kombinasyonları üretmeyi hedefleyen açık kaynak web aracı fikri.
+sourceType: student-oss
+status: fikir
+platforms:
+  - web
+repoUrl: https://github.com/Squezilia/gazirehber
+icon: code
+badgeText: Katkıcı Aranıyor
+ctaLabel: Detayları Gör

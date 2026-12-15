@@ -1,0 +1,12 @@
+name: Proliz Mobil (Gazi OBS Mobil)
+developer: Proliz Yazılım / Gazi Üniversitesi OBS
+description: Gazi Üniversitesi Öğrenci Bilgi Sistemi (OBS) için resmi olarak duyurulan mobil uygulama. Uygulama mağazasından indirdikten sonra kurum olarak GAZİ seçilip OBS bilgileriyle ders programı, sınav notları ve devamsızlık takibi yapılabilir.
+sourceType: official
+status: aktif
+platforms:
+  - ios
+  - android
+url: https://gazi.edu.tr/view/announcement/251682/ogrenci-bilgi-sistemi-mobil-uygulamasi-ogrenci-ve-akademisyenlerimizin-hizmetine-sunulmustur
+icon: device-mobile
+badgeText: Resmi OBS Mobil
+ctaLabel: Kurulum Duyurusunu Aç

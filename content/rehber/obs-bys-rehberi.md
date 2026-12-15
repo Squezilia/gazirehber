@@ -1,39 +1,57 @@
 ---
 title: OBS ve BYS Kullanım Rehberi
-description: Öğrenci Bilgi Sistemi (OBS) ve Bilgi Yönetim Sistemi (BYS) arasındaki farklar, ilk giriş adımları ve şifre sıfırlama.
+description: Öğrenci Bilgi Sistemi (OBS), Başvuru Yönetim Sistemi (BYS) ve diğer temel Gazi Üniversitesi dijital portallarına ilk giriş ve şifre işlemleri.
 category: yeni-baslayanlar
 officialUrl: https://obs.gazi.edu.tr
 tags:
   - obs
   - bys
-  - ders-secimi
+  - ilk-giris
+  - sifre
   - yeni-baslayanlar
 updatedAt: '2026-12-15'
 ---
 
 ## OBS ve BYS Arasındaki Fark Nedir?
 
-Gazi Üniversitesi öğrencilerinin en sık karıştırdığı iki portal OBS ve BYS'dir:
+Gazi Üniversitesi öğrencilerinin en sık karşılaştığı iki sistem **OBS** ve **BYS**'dir. İki portal farklı işlemler için kullanılır:
 
-- **OBS (Öğrenci Bilgi Sistemi):** Ders kaydı, not görüntüleme, transkript, devamsızlık ve sınav takibi için kullanılan ana akademik sistemdir.
-- **BYS (Bilgi Yönetim Sistemi):** Üniversite içi tek şifre (SSO), e-posta, yemekhane ve kurumsal hizmetlere erişim sağlayan merkezi yönetim portalıdır.
+- **OBS (Öğrenci Bilgi Sistemi — `obs.gazi.edu.tr`):** Ders kaydı, ders ekleme-bırakma, sınav notları, harf notları, transkript, devamsızlık takibi ve danışman onaylarının yürütüldüğü ana akademik sistemdir.
+- **BYS (Başvuru Yönetim Sistemi — `bys.gazi.edu.tr`):** Üniversitenin çevrim içi başvuru süreçlerinin yürütüldüğü merkezi başvuru portalıdır.
 
-## İlk Giriş Adımları
+Bunlara ek olarak eğitim hayatınız boyunca sık kullanacağınız diğer resmi portallar şunlardır:
 
-### 1. Öğrenci Numarası ve Kurumsal Hesap
+- **E-Posta Talep Sistemi (`epostatalep.gazi.edu.tr`):** `@gazi.edu.tr` öğrenci e-posta hesabını oluşturma ve e-posta parolasını güncelleme ekranı.
+- **Gazi E-Posta (`mail.gazi.edu.tr`):** Kurumsal webmail arayüzü.
+- **GUZEM (`guzem.gazi.edu.tr`):** Uzaktan eğitim dersleri, sanal sınıf ve çevrim içi sınav platformu.
+- **Akıllı Kampüs (`akillikampus.gazi.edu.tr`):** Üniversitenin dijital kampüs hizmetleri portalı.
+- **Bologna Bilgi Paketi (`obs.gazi.edu.tr/oibs/bologna`):** Bölüm müfredatları, ders içerikleri ve AKTS bilgileri.
 
-Kayıt sonrasında size tanımlanan öğrenci numaranız ile BYS üzerinden merkezi kullanıcı hesabınızı aktifleştirmeniz gerekir.
+## OBS İlk Giriş ve Şifre Belirleme
 
-1. `https://bys.gazi.edu.tr` adresine gidin.
-2. İlk kez giriş yapıyorsanız e-Devlet ile giriş veya şifre belirleme adımlarını izleyin.
-3. Kurumsal `@gazi.edu.tr` e-posta adresinizi ve şifrenizi not alın.
+Yeni kayıt yaptırdıysanız veya OBS şifrenizi henüz oluşturmadıysanız doğrudan e-Devlet üzerinden giriş yaparak şifre belirleyebilirsiniz:
 
-### 2. OBS Üzerinden Ders Kaydı ve Not Kontrolü
+1. [Öğrenci Bilgi Sistemi (OBS)](https://obs.gazi.edu.tr) adresine gidin ve **Önlisans / Lisans / Enstitü** giriş ekranını açın.
+2. **e-Devlet ile Giriş** seçeneğini kullanarak kimlik doğrulaması yapın.
+3. Sisteme girdikten sonra **Kullanıcı İşlemleri > Şifre Belirleme** menüsünden OBS şifrenizi oluşturun.
+4. Şifrenizi belirledikten sonra sonraki girişlerde öğrenci numaranız ve OBS şifrenizle doğrudan oturum açabilirsiniz.
 
-1. `https://obs.gazi.edu.tr` adresini açın.
-2. BYS/merkezi kimlik bilgilerinizle oturum açın.
-3. Akademik takvimde belirtilen ders ekleme-bırakma haftasında **Ders Kayıt** menüsünden derslerinizi seçip danışman onayına gönderin.
+> OBS şifrenizi belirlemeniz yalnızca OBS için değil, `@gazi.edu.tr` öğrenci e-posta hesabınızı açmak ve güncellemek için de ön koşuldur.
 
-## Şifre Sorunları ve Destek
+## BYS Giriş Adımları
 
-Şifrenizi unuttuğunuzda BYS giriş ekranındaki şifre sıfırlama bağlantısını kullanabilirsiniz. Sorun devam ederse Bilgi İşlem Daire Başkanlığı destek kanalları veya fakülte öğrenci işleri üzerinden destek alabilirsiniz.
+1. [Başvuru Yönetim Sistemi (BYS)](https://bys.gazi.edu.tr) adresini açın.
+2. Giriş ekranında **e-Devlet ile Giriş** seçeneğini veya öğrenci numaranız ile OBS şifrenizi kullanarak oturum açın.
+3. Aktif başvuru dönemlerini ve başvuru durumunuzu panel üzerinden takip edin.
+
+## OBS Üzerinden En Sık Yapılan İşlemler
+
+- **Ders Kaydı ve Danışman Onayı:** Akademik takvimde ilan edilen tarihlerde **Ders Kayıt** menüsünden derslerinizi seçip kesinleştirin ve akademik danışman onayınızı kontrol edin.
+- **Not ve Transkript Takibi:** Vize, final, bütünleme notları ile AGNO ve dönem ortalamalarınızı not listesi ve transkript ekranından görüntüleyin.
+- **Müfredat Kontrolü:** Bölümünüzün zorunlu ve seçmeli ders yapısını [Gazi Bilgi Paketi](https://obs.gazi.edu.tr/oibs/bologna) üzerinden inceleyin.
+
+## Şifre Sorunları ve Teknik Destek
+
+- **OBS şifresini unuttuysanız:** OBS giriş ekranındaki **Şifre Sıfırlama** veya **e-Devlet ile Giriş** seçeneğini kullanın.
+- **E-posta şifresi veya hesap sorunları için:** [E-Posta Talep Sistemi](https://epostatalep.gazi.edu.tr) üzerinden OBS numaranız ve şifrenizle parolanızı güncelleyin.
+- **Çözülemeyen teknik erişim sorunlarında:** [Bilgi İşlem Daire Başkanlığı Destek Merkezi Portalı](https://bidb.gazi.edu.tr/view/page/291668/destek-merkezi-portali) veya bağlı bulunduğunuz fakülte/yüksekokul öğrenci işleri birimine başvurun.
