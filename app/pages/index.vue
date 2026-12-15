@@ -12,7 +12,6 @@ import {
   IconLink,
   IconMessagePlus,
   IconSearch,
-  IconSparkles,
   IconUsers,
 } from '@tabler/icons-vue'
 import type { Component } from 'vue'
@@ -127,17 +126,12 @@ function extractDomain(url: string): string {
 <template>
   <div>
     <!-- Hero Section -->
-    <section class="relative overflow-hidden border-b border-border-default bg-gradient-to-b from-brand-primary-soft/90 via-brand-sky-subtle/50 to-white">
+    <section class="relative overflow-hidden border-b border-border-default bg-gradient-to-b from-brand-primary-soft/90 via-brand-sky-subtle/50 to-bg-page">
       <div class="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
         <div class="mx-auto max-w-3xl text-center">
-          <div class="inline-flex items-center gap-2 rounded-full border border-brand-sky bg-white/95 px-3.5 py-1 text-xs font-semibold text-brand-primary shadow-xs">
-            <span class="size-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
-            <span>Gazi Üniversitesi Açık Kaynak Öğrenci Rehberi</span>
-          </div>
-
-          <h1 class="mt-5 font-heading text-3xl font-extrabold tracking-tight text-brand-primary-deep sm:text-5xl sm:leading-[1.12]">
+          <h1 class="font-heading text-3xl font-extrabold tracking-tight text-brand-primary-deep dark:text-text-primary sm:text-5xl sm:leading-[1.12]">
             Gazi'de aradığın her bilgi,
-            <span class="text-brand-primary">sade ve tek yerde.</span>
+            <span class="text-brand-primary dark:text-brand-sky">sade ve tek yerde.</span>
           </h1>
 
           <p class="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-text-body sm:text-lg">
@@ -161,17 +155,17 @@ function extractDomain(url: string): string {
               <button
                 v-if="chip.searchQuery"
                 type="button"
-                class="inline-flex items-center gap-1.5 rounded-full border border-border-default bg-white px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                class="inline-flex items-center gap-1.5 rounded-full border border-border-default bg-bg-card px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft hover:text-brand-primary dark:hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
                 @click="openSearch(chip.searchQuery)"
               >
-                <IconSearch class="size-3.5 text-brand-primary/80" :stroke="2" aria-hidden="true" />
+                <IconSearch class="size-3.5 text-brand-primary/80 dark:text-brand-sky" :stroke="2" aria-hidden="true" />
                 <span>{{ chip.label }}</span>
               </button>
 
               <NuxtLink
                 v-else-if="chip.to"
                 :to="chip.to"
-                class="inline-flex items-center gap-1 rounded-full border border-border-default bg-white px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                class="inline-flex items-center gap-1 rounded-full border border-border-default bg-bg-card px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft hover:text-brand-primary dark:hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
               >
                 <span>{{ chip.label }}</span>
                 <IconArrowRight class="size-3 text-text-subtle" :stroke="2" aria-hidden="true" />
@@ -254,7 +248,7 @@ function extractDomain(url: string): string {
 
           <NuxtLink
             to="/rehber"
-            class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-border-default bg-white px-3.5 py-2 text-sm font-semibold text-brand-primary transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft"
+            class="inline-flex w-fit items-center gap-1.5 rounded-lg border border-border-default bg-bg-card px-3.5 py-2 text-sm font-semibold text-brand-primary dark:text-brand-sky transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft"
           >
             <span>Tüm Rehberler</span>
             <IconArrowRight class="size-4" :stroke="2" aria-hidden="true" />
@@ -360,12 +354,7 @@ function extractDomain(url: string): string {
 
         <div class="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           <div class="lg:col-span-7">
-            <div class="inline-flex items-center gap-1.5 rounded-full border border-brand-sky/30 bg-brand-primary-dark/80 px-3 py-1 text-xs font-medium text-brand-sky">
-              <IconSparkles class="size-3.5" :stroke="2" aria-hidden="true" />
-              <span>Açık Kaynak & Yapay Zeka Dostu</span>
-            </div>
-
-            <h2 id="oss-ai-cta-heading" class="mt-4 font-heading text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <h2 id="oss-ai-cta-heading" class="font-heading text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Gazi Rehber öğrencilerle birlikte büyüyor.
             </h2>
 

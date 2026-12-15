@@ -107,7 +107,7 @@ onBeforeUnmount(() => {
         <span class="inline-flex items-center gap-2">
           <IconList class="size-4 text-brand-primary" :stroke="2" aria-hidden="true" />
           <span>İçindekiler</span>
-          <span class="rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-text-muted border border-border-default">
+          <span class="rounded-full bg-bg-card px-2 py-0.5 font-mono text-[11px] font-medium text-text-muted border border-border-default">
             {{ flatIds.length }}
           </span>
         </span>

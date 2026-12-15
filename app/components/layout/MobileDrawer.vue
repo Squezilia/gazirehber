@@ -58,7 +58,7 @@ watch(
   <Sheet v-model:open="open">
     <SheetContent
       side="right"
-      class="flex w-[86vw] max-w-xs flex-col gap-0 border-l border-border-default bg-white p-0"
+      class="flex w-[86vw] max-w-xs flex-col gap-0 border-l border-border-default bg-bg-card p-0"
     >
       <SheetHeader class="border-b border-border-default px-5 py-4 text-left">
         <SheetTitle class="sr-only">
@@ -68,7 +68,7 @@ watch(
           Gazi Rehber sayfaları arasında geçiş yapın veya arama açın.
         </SheetDescription>
         <NuxtLink to="/" class="inline-flex w-fit items-center" @click="open = false">
-          <GaziLogo compact />
+          <GaziLogo />
         </NuxtLink>
       </SheetHeader>
 
@@ -76,10 +76,10 @@ watch(
         <!-- Quick Search Button -->
         <button
           type="button"
-          class="flex h-10 w-full items-center gap-2.5 rounded-xl border border-border-default bg-bg-subtle px-3.5 text-sm text-text-muted transition-colors hover:border-brand-primary/40 hover:bg-white hover:text-text-primary"
+          class="flex h-10 w-full items-center gap-2.5 rounded-xl border border-border-default bg-bg-subtle px-3.5 text-sm text-text-muted transition-colors hover:border-brand-primary/40 hover:bg-bg-card hover:text-text-primary"
           @click="handleOpenSearch"
         >
-          <IconSearch class="size-4 shrink-0 text-brand-primary" :stroke="2" aria-hidden="true" />
+          <IconSearch class="size-4 shrink-0 text-brand-primary dark:text-brand-sky" :stroke="2" aria-hidden="true" />
           <span>Rehberlerde ara...</span>
         </button>
 
@@ -92,7 +92,7 @@ watch(
             :class="[
               'flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors',
               isActive(item.to)
-                ? 'bg-brand-primary-soft text-brand-primary'
+                ? 'bg-brand-primary-soft text-brand-primary dark:text-brand-sky'
                 : 'text-text-primary hover:bg-bg-subtle',
             ]"
             @click="open = false"
@@ -102,7 +102,7 @@ watch(
                 :class="[
                   'flex size-8 shrink-0 items-center justify-center rounded-lg border',
                   isActive(item.to)
-                    ? 'border-brand-primary/20 bg-white text-brand-primary'
+                    ? 'border-brand-primary/20 bg-bg-card text-brand-primary dark:text-brand-sky'
                     : 'border-border-default bg-bg-subtle text-text-muted',
                 ]"
                 aria-hidden="true"

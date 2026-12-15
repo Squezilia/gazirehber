@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { UygulamalarCollectionItem } from '@nuxt/content'
-import { IconApps, IconBulb, IconPlus, IconRocket } from '@tabler/icons-vue'
+import { IconApps, IconBulb, IconPlus } from '@tabler/icons-vue'
 import {
   UYGULAMA_FILTERS,
   type UygulamaFilter,
@@ -120,18 +120,13 @@ function resetFilter() {
 </script>
 
 <template>
-  <div class="pb-16">
+  <div>
     <!-- Page Header -->
-    <section class="border-b border-border-default bg-gradient-to-b from-brand-sky-subtle/70 to-white">
-      <div class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12">
-        <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+    <section class="border-b border-border-default bg-gradient-to-b from-brand-primary-soft/75 to-bg-page">
+      <div class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:py-12">
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div class="max-w-2xl">
-            <div class="inline-flex items-center gap-1.5 rounded-full border border-brand-sky bg-brand-sky-soft px-3 py-1 text-xs font-semibold text-brand-primary">
-              <IconRocket class="size-3.5 text-brand-teal" :stroke="2" aria-hidden="true" />
-              <span>Öğrenci Araçları & Fikir Vitrini</span>
-            </div>
-
-            <h1 class="mt-3.5 text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl">
+            <h1 class="font-heading text-3xl font-extrabold tracking-tight text-brand-primary-deep dark:text-text-primary sm:text-4xl">
               Uygulamalar & Öğrenci Araçları
             </h1>
 
@@ -140,15 +135,13 @@ function resetFilter() {
             </p>
           </div>
 
-          <div class="shrink-0">
-            <NuxtLink
-              to="/katki?type=app-suggestion"
-              class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-primary px-4 text-sm font-medium text-white shadow-xs transition-colors hover:bg-brand-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
-            >
-              <IconPlus class="size-4" :stroke="2.2" aria-hidden="true" />
-              <span>Uygulamanı / Fikrini Gönder</span>
-            </NuxtLink>
-          </div>
+          <NuxtLink
+            to="/katki?type=app-suggestion"
+            class="inline-flex h-10 w-fit shrink-0 items-center gap-1.5 rounded-xl bg-brand-primary px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+          >
+            <IconPlus class="size-4" :stroke="2.2" aria-hidden="true" />
+            <span>Uygulamanı / Fikrini Gönder</span>
+          </NuxtLink>
         </div>
 
         <!-- Filter Chips -->
@@ -170,7 +163,7 @@ function resetFilter() {
     </section>
 
     <!-- Main Content -->
-    <section class="mx-auto max-w-[1200px] px-4 pt-8 sm:px-6">
+    <section class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:py-12">
       <!-- Empty collection -->
       <SharedEmptyState
         v-if="apps.length === 0"
@@ -237,7 +230,7 @@ function resetFilter() {
 
           <NuxtLink
             to="/katki?type=app-suggestion"
-            class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-brand-primary/25 bg-white px-3.5 text-sm font-medium text-brand-primary transition-colors hover:border-brand-primary hover:bg-brand-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+            class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-brand-primary/25 bg-bg-card px-3.5 text-sm font-medium text-brand-primary dark:text-brand-sky transition-colors hover:border-brand-primary hover:bg-brand-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
           >
             <IconPlus class="size-4" :stroke="2" aria-hidden="true" />
             <span>Öneri Gönder</span>

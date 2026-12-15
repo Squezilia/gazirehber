@@ -212,7 +212,7 @@ const ideaContributeTo = computed(() => {
         :href="app.repoUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-white px-3.5 text-sm font-medium text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-bg-subtle hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+        class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-bg-card px-3.5 text-sm font-medium text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-bg-subtle hover:text-brand-primary dark:hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
       >
         <IconBrandGithub class="size-4 shrink-0" :stroke="1.9" aria-hidden="true" />
         <span>GitHub</span>

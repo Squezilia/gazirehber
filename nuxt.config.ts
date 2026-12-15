@@ -40,6 +40,11 @@ export default defineNuxtConfig({
         { rel: 'icon', sizes: 'any', href: '/favicon.ico' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
       ],
+      script: [
+        {
+          innerHTML: `(function(){try{var p=localStorage.getItem('gazirehber:color-mode')||'system';var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}})();`,
+        },
+      ],
     },
   },
   pwa: {

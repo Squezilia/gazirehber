@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { IconBrandGithub, IconExternalLink, IconFileText } from '@tabler/icons-vue'
+import ColorModeSwitch from '~/components/layout/ColorModeSwitch.vue'
 import GaziLogo from '~/components/layout/GaziLogo.vue'
 
 const runtimeConfig = useRuntimeConfig()
@@ -35,9 +36,8 @@ const DIRECTORY_LINKS = [
             Gazi Üniversitesi öğrencilerinin akademik bürokrasi, kampüs yaşamı, topluluklar ve resmi hizmetlere hızlıca ulaşması için hazırlanan açık kaynaklı rehber.
           </p>
 
-          <div class="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] text-brand-sky">
-            <span class="size-1.5 rounded-full bg-brand-teal" aria-hidden="true" />
-            <span>Açık Kaynak · Öğrenci Topluluğu</span>
+          <div class="mt-5">
+            <ColorModeSwitch surface="dark" />
           </div>
         </div>
 

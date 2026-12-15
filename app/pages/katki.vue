@@ -208,15 +208,10 @@ function resetForm() {
 <template>
   <div class="pb-16">
     <!-- Page Header -->
-    <section class="border-b border-border-default bg-gradient-to-b from-brand-sky-subtle/70 to-white">
-      <div class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 sm:py-12">
+    <section class="border-b border-border-default bg-gradient-to-b from-brand-primary-soft/75 to-bg-page">
+      <div class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:py-12">
         <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-1.5 rounded-full border border-brand-sky bg-brand-sky-soft px-3 py-1 text-xs font-semibold text-brand-primary">
-            <IconMessagePlus class="size-3.5 text-brand-teal" :stroke="2" aria-hidden="true" />
-            <span>Topluluk Katkısı</span>
-          </div>
-
-          <h1 class="mt-3.5 text-2xl font-bold tracking-tight text-brand-primary sm:text-3xl">
+          <h1 class="font-heading text-3xl font-extrabold tracking-tight text-brand-primary-deep dark:text-text-primary sm:text-4xl">
             Hata Bildir veya Yeni Bilgi Öner
           </h1>
 
@@ -235,7 +230,7 @@ function resetForm() {
           <!-- Success State Card -->
           <div
             v-if="submittedIssue"
-            class="rounded-2xl border border-status-success/25 bg-white p-6 shadow-card sm:p-8"
+            class="rounded-2xl border border-status-success/25 bg-bg-card p-6 shadow-card sm:p-8"
           >
             <div class="flex flex-col items-center text-center">
               <div
@@ -251,7 +246,7 @@ function resetForm() {
 
               <p class="mt-2.5 max-w-md text-sm leading-relaxed text-text-body">
                 Katkın için teşekkürler. Bildirimin topluluk inceleme listesine
-                <strong class="font-mono font-semibold text-brand-primary">#{{ submittedIssue.issueNumber }}</strong>
+                <strong class="font-mono font-semibold text-brand-primary dark:text-brand-sky">#{{ submittedIssue.issueNumber }}</strong>
                 numarasıyla eklendi; gönüllü öğrenciler tarafından kontrol edilip rehbere yansıtılacak.
               </p>
 
@@ -269,7 +264,7 @@ function resetForm() {
 
                 <button
                   type="button"
-                  class="inline-flex h-10 items-center gap-2 rounded-lg border border-border-strong bg-white px-4 text-sm font-medium text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-bg-subtle hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+                  class="inline-flex h-10 items-center gap-2 rounded-lg border border-border-strong bg-bg-card px-4 text-sm font-medium text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-bg-subtle hover:text-brand-primary dark:hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
                   @click="resetForm"
                 >
                   <IconRefresh class="size-4" :stroke="1.9" aria-hidden="true" />
@@ -283,7 +278,7 @@ function resetForm() {
           <form
             v-else
             novalidate
-            class="rounded-2xl border border-border-default bg-white p-5 shadow-card sm:p-7"
+            class="rounded-2xl border border-border-default bg-bg-card p-5 shadow-card sm:p-7"
             @submit.prevent="handleSubmit"
           >
             <!-- Friendly Error Alert -->
@@ -326,7 +321,7 @@ function resetForm() {
                     'relative flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-all duration-150 focus-within:ring-2 focus-within:ring-brand-primary/40',
                     form.type === typeKey
                       ? 'border-brand-primary bg-brand-primary-soft/75 shadow-xs'
-                      : 'border-border-default bg-white hover:border-brand-sky-strong hover:bg-bg-subtle/60',
+                      : 'border-border-default bg-bg-card hover:border-brand-sky-strong hover:bg-bg-subtle/60',
                   ]"
                 >
                   <input
@@ -393,7 +388,7 @@ function resetForm() {
                 maxlength="160"
                 :placeholder="topicPlaceholder"
                 :aria-invalid="Boolean(fieldErrors.topic)"
-                class="h-10 bg-white"
+                class="h-10 bg-bg-page"
                 @input="clearFieldError('topic')"
               />
               <p v-if="fieldErrors.topic" class="text-xs font-medium text-status-danger">
@@ -434,7 +429,7 @@ function resetForm() {
                 maxlength="3000"
                 placeholder="Ne değişmeli, hangi bilgi eksik ya da önerdiğin araç ne işe yarıyor? Varsa resmi kaynak bağlantısını da ekleyebilirsin."
                 :aria-invalid="Boolean(fieldErrors.description)"
-                class="min-h-36 bg-white leading-relaxed"
+                class="min-h-36 bg-bg-page leading-relaxed"
                 @input="clearFieldError('description')"
               />
 
@@ -455,7 +450,7 @@ function resetForm() {
                 maxlength="120"
                 placeholder="GitHub kullanıcı adı veya e-posta"
                 :aria-invalid="Boolean(fieldErrors.contact)"
-                class="h-10 bg-white"
+                class="h-10 bg-bg-page"
                 @input="clearFieldError('contact')"
               />
               <p v-if="fieldErrors.contact" class="text-xs font-medium text-status-danger">
@@ -581,7 +576,7 @@ function resetForm() {
               :href="githubRepoUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="mt-4 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-brand-primary/25 bg-white px-3.5 text-sm font-medium text-brand-primary transition-colors hover:border-brand-primary hover:bg-brand-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+              class="mt-4 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-brand-primary/25 bg-bg-card px-3.5 text-sm font-medium text-brand-primary dark:text-brand-sky transition-colors hover:border-brand-primary hover:bg-brand-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
             >
               <IconBrandGithub class="size-4" :stroke="1.9" aria-hidden="true" />
               <span>GitHub Deposunu Aç</span>

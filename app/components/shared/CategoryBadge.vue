@@ -47,11 +47,11 @@ const resolvedTone = computed<ExtendedBadgeTone>(() => props.tone || resolvedMet
 
 const TONE_CLASSES: Record<ExtendedBadgeTone, { badge: string, dot: string }> = {
   navy: {
-    badge: 'bg-brand-primary-soft text-brand-primary border-brand-primary-subtle',
-    dot: 'bg-brand-primary',
+    badge: 'bg-brand-primary-soft text-brand-primary dark:text-brand-sky border-brand-primary-subtle',
+    dot: 'bg-brand-primary dark:bg-brand-sky',
   },
   sky: {
-    badge: 'bg-brand-sky-soft text-brand-primary border-brand-sky',
+    badge: 'bg-brand-sky-soft text-brand-primary dark:text-brand-sky border-brand-sky/60',
     dot: 'bg-brand-teal',
   },
   emerald: {

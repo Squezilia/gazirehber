@@ -13,62 +13,62 @@
   --font-heading: var(--font-sans);
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Figma Brand Colors (13) */
-  --color-brand-primary: #113971;
-  --color-brand-primary-dark: #103063;
-  --color-brand-primary-deep: #0b2447;
-  --color-brand-primary-hover: #1a4b8f;
-  --color-brand-primary-soft: #f2f7fd;
-  --color-brand-primary-subtle: #e6effa;
-  --color-brand-sky: #bbe3fa;
-  --color-brand-sky-soft: #e8f6fe;
-  --color-brand-sky-subtle: #f4fbff;
-  --color-brand-sky-strong: #7cc7f0;
-  --color-brand-teal: #00a3b4;
-  --color-brand-teal-hover: #008b9a;
-  --color-brand-teal-soft: #e3f7f9;
+  /* Brand Colors (reactive via CSS variables) */
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-dark: var(--brand-primary-dark);
+  --color-brand-primary-deep: var(--brand-primary-deep);
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-brand-primary-soft: var(--brand-primary-soft);
+  --color-brand-primary-subtle: var(--brand-primary-subtle);
+  --color-brand-sky: var(--brand-sky);
+  --color-brand-sky-soft: var(--brand-sky-soft);
+  --color-brand-sky-subtle: var(--brand-sky-subtle);
+  --color-brand-sky-strong: var(--brand-sky-strong);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-teal-hover: var(--brand-teal-hover);
+  --color-brand-teal-soft: var(--brand-teal-soft);
 
-  /* Figma Surface Colors (6) */
-  --color-bg-page: #ffffff;
-  --color-bg-subtle: #f8fafc;
-  --color-bg-muted: #f1f5f9;
-  --color-bg-card: #ffffff;
-  --color-bg-sidebar: #f8fafc;
-  --color-bg-dark: #1e293b;
+  /* Surface Colors */
+  --color-bg-page: var(--bg-page);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-muted: var(--bg-muted);
+  --color-bg-card: var(--bg-card);
+  --color-bg-sidebar: var(--bg-sidebar);
+  --color-bg-dark: var(--bg-dark);
 
-  /* Figma Text Colors (6) */
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #334155;
-  --color-text-body: #475569;
-  --color-text-muted: #64748b;
-  --color-text-subtle: #94a3b8;
-  --color-text-inverse: #ffffff;
+  /* Text Colors */
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-body: var(--text-body);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-text-inverse: var(--text-inverse);
 
-  /* Figma Border Colors (4) */
-  --color-border-default: #e2e8f0;
-  --color-border-subtle: #f1f5f9;
-  --color-border-strong: #cbd5e1;
-  --color-border-brand: #113971;
+  /* Border Colors */
+  --color-border-default: var(--border-default);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-border-brand: var(--border-brand);
 
-  /* Figma Status Colors (6) */
-  --color-status-success: #15803d;
-  --color-status-success-bg: #ecfdf5;
-  --color-status-warning: #b45309;
-  --color-status-warning-bg: #fffbeb;
-  --color-status-danger: #b91c1c;
-  --color-status-danger-bg: #fef2f2;
+  /* Status Colors */
+  --color-status-success: var(--status-success);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-bg: var(--status-danger-bg);
 
-  /* Figma Category Colors (10) */
-  --color-cat-bordo: #8b1e3f;
-  --color-cat-bordo-bg: #fdf2f5;
-  --color-cat-gold: #8e794e;
-  --color-cat-gold-bg: #fbf8f1;
-  --color-cat-olive: #5b6b4f;
-  --color-cat-olive-bg: #f3f6f1;
-  --color-cat-plum: #764271;
-  --color-cat-plum-bg: #f9f2f8;
-  --color-cat-slate: #526a7a;
-  --color-cat-slate-bg: #f1f5f7;
+  /* Category Colors */
+  --color-cat-bordo: var(--cat-bordo);
+  --color-cat-bordo-bg: var(--cat-bordo-bg);
+  --color-cat-gold: var(--cat-gold);
+  --color-cat-gold-bg: var(--cat-gold-bg);
+  --color-cat-olive: var(--cat-olive);
+  --color-cat-olive-bg: var(--cat-olive-bg);
+  --color-cat-plum: var(--cat-plum);
+  --color-cat-plum-bg: var(--cat-plum-bg);
+  --color-cat-slate: var(--cat-slate);
+  --color-cat-slate-bg: var(--cat-slate-bg);
 
   /* Figma Spacing Tokens (8) */
   --spacing-page-x: 1.5rem;
@@ -91,9 +91,9 @@
   --radius-4xl: calc(var(--radius) * 2.6);
   --radius-pill: 9999px;
 
-  /* Figma Shadows (2) */
-  --shadow-card: 0px 2px 8px 0px rgba(15, 23, 42, 0.06);
-  --shadow-modal: 0px 16px 40px -4px rgba(15, 23, 42, 0.16);
+  /* Shadows */
+  --shadow-card: var(--card-shadow);
+  --shadow-modal: var(--modal-shadow);
 
   /* shadcn-vue Semantic Color Mappings */
   --color-sidebar-ring: var(--sidebar-ring);
@@ -131,6 +131,67 @@
 }
 
 :root {
+  /* Brand Colors */
+  --brand-primary: #113971;
+  --brand-primary-dark: #103063;
+  --brand-primary-deep: #0b2447;
+  --brand-primary-hover: #1a4b8f;
+  --brand-primary-soft: #f2f7fd;
+  --brand-primary-subtle: #e6effa;
+  --brand-sky: #bbe3fa;
+  --brand-sky-soft: #e8f6fe;
+  --brand-sky-subtle: #f4fbff;
+  --brand-sky-strong: #7cc7f0;
+  --brand-teal: #00a3b4;
+  --brand-teal-hover: #008b9a;
+  --brand-teal-soft: #e3f7f9;
+
+  /* Surface Colors */
+  --bg-page: #ffffff;
+  --bg-subtle: #f8fafc;
+  --bg-muted: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-sidebar: #f8fafc;
+  --bg-dark: #1e293b;
+
+  /* Text Colors */
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-body: #475569;
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
+  --text-inverse: #ffffff;
+
+  /* Border Colors */
+  --border-default: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  --border-strong: #cbd5e1;
+  --border-brand: #113971;
+
+  /* Status Colors */
+  --status-success: #15803d;
+  --status-success-bg: #ecfdf5;
+  --status-warning: #b45309;
+  --status-warning-bg: #fffbeb;
+  --status-danger: #b91c1c;
+  --status-danger-bg: #fef2f2;
+
+  /* Category Colors */
+  --cat-bordo: #8b1e3f;
+  --cat-bordo-bg: #fdf2f5;
+  --cat-gold: #8e794e;
+  --cat-gold-bg: #fbf8f1;
+  --cat-olive: #5b6b4f;
+  --cat-olive-bg: #f3f6f1;
+  --cat-plum: #764271;
+  --cat-plum-bg: #f9f2f8;
+  --cat-slate: #526a7a;
+  --cat-slate-bg: #f1f5f7;
+
+  /* Shadows */
+  --card-shadow: 0px 2px 8px 0px rgba(15, 23, 42, 0.06);
+  --modal-shadow: 0px 16px 40px -4px rgba(15, 23, 42, 0.16);
+
   /* GaziRehber Light-First shadcn-vue Tokens */
   --background: #ffffff;
   --foreground: #0f172a;
@@ -170,32 +231,94 @@
 }
 
 .dark {
-  --background: #0b2447;
-  --foreground: #f8fafc;
-  --card: #103063;
-  --card-foreground: #f8fafc;
-  --popover: #103063;
-  --popover-foreground: #f8fafc;
+  /* Brand Colors (adapted for dark canvas legibility) */
+  --brand-primary: #1d57a8;
+  --brand-primary-dark: #103063;
+  --brand-primary-deep: #07172e;
+  --brand-primary-hover: #2568c4;
+  --brand-primary-soft: rgba(56, 139, 253, 0.14);
+  --brand-primary-subtle: rgba(124, 199, 240, 0.22);
+  --brand-sky: #7cc7f0;
+  --brand-sky-soft: rgba(124, 199, 240, 0.14);
+  --brand-sky-subtle: rgba(16, 48, 99, 0.45);
+  --brand-sky-strong: #58b4e8;
+  --brand-teal: #22c1d3;
+  --brand-teal-hover: #38d2e3;
+  --brand-teal-soft: rgba(34, 193, 211, 0.15);
+
+  /* Surface Colors */
+  --bg-page: #0b1424;
+  --bg-subtle: #111d33;
+  --bg-muted: #182742;
+  --bg-card: #122038;
+  --bg-sidebar: #0e1a2e;
+  --bg-dark: #070e1a;
+
+  /* Text Colors */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-body: #b8c5d9;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --text-inverse: #ffffff;
+
+  /* Border Colors */
+  --border-default: rgba(148, 163, 184, 0.2);
+  --border-subtle: rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(148, 163, 184, 0.34);
+  --border-brand: #7cc7f0;
+
+  /* Status Colors */
+  --status-success: #4ade80;
+  --status-success-bg: rgba(34, 197, 94, 0.14);
+  --status-warning: #fbbf24;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-danger: #f87171;
+  --status-danger-bg: rgba(239, 68, 68, 0.15);
+
+  /* Category Colors */
+  --cat-bordo: #f47299;
+  --cat-bordo-bg: rgba(244, 114, 153, 0.14);
+  --cat-gold: #e0c383;
+  --cat-gold-bg: rgba(224, 195, 131, 0.14);
+  --cat-olive: #9ec08a;
+  --cat-olive-bg: rgba(158, 192, 138, 0.14);
+  --cat-plum: #d79bd0;
+  --cat-plum-bg: rgba(215, 155, 208, 0.14);
+  --cat-slate: #a3bccd;
+  --cat-slate-bg: rgba(163, 188, 205, 0.14);
+
+  /* Shadows */
+  --card-shadow: 0px 4px 16px 0px rgba(2, 8, 23, 0.45);
+  --modal-shadow: 0px 20px 50px -8px rgba(2, 8, 23, 0.72);
+
+  /* shadcn-vue Tokens */
+  --background: #0b1424;
+  --foreground: #f1f5f9;
+  --card: #122038;
+  --card-foreground: #f1f5f9;
+  --popover: #122038;
+  --popover-foreground: #f1f5f9;
   --primary: #7cc7f0;
-  --primary-foreground: #0b2447;
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
+  --primary-foreground: #07172e;
+  --secondary: #182742;
+  --secondary-foreground: #f1f5f9;
+  --muted: #182742;
   --muted-foreground: #94a3b8;
-  --accent: #1a4b8f;
-  --accent-foreground: #f8fafc;
+  --accent: #1a3259;
+  --accent-foreground: #f1f5f9;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.12);
-  --input: rgba(255, 255, 255, 0.18);
+  --border: rgba(148, 163, 184, 0.2);
+  --input: rgba(148, 163, 184, 0.28);
   --ring: #7cc7f0;
-  --sidebar: #0b2447;
-  --sidebar-foreground: #f8fafc;
+  --sidebar: #0e1a2e;
+  --sidebar-foreground: #f1f5f9;
   --sidebar-primary: #7cc7f0;
-  --sidebar-primary-foreground: #0b2447;
-  --sidebar-accent: #1a4b8f;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-primary-foreground: #07172e;
+  --sidebar-accent: #1a3259;
+  --sidebar-accent-foreground: #f1f5f9;
+  --sidebar-border: rgba(148, 163, 184, 0.2);
   --sidebar-ring: #7cc7f0;
 }
 
@@ -236,8 +359,15 @@
   max-width: none;
 }
 
+.dark .prose {
+  --tw-prose-headings: #e2eeff;
+  --tw-prose-links: var(--color-brand-sky);
+  --tw-prose-counters: var(--color-brand-sky);
+  --tw-prose-code: var(--color-brand-sky);
+}
+
 .prose :where(h1, h2, h3, h4) {
-  color: var(--color-brand-primary);
+  color: var(--tw-prose-headings);
   font-family: var(--font-heading);
   letter-spacing: -0.015em;
   scroll-margin-top: 5.5rem;
@@ -264,7 +394,7 @@
 }
 
 .prose :where(a):not(:where(h1, h2, h3, h4) > a) {
-  color: var(--color-brand-primary);
+  color: var(--tw-prose-links);
   text-decoration-color: var(--color-brand-sky-strong);
   text-underline-offset: 3px;
   font-weight: 500;
@@ -280,7 +410,7 @@
   font-family: var(--font-mono);
   font-size: 0.84em;
   font-weight: 500;
-  color: var(--color-brand-primary-dark);
+  color: var(--tw-prose-code);
   background-color: var(--color-brand-primary-soft);
   border: 1px solid var(--color-brand-primary-subtle);
   border-radius: var(--radius-sm);
@@ -354,5 +484,5 @@
 
 .prose :where(ol > li)::marker {
   font-weight: 600;
-  color: var(--color-brand-primary);
+  color: var(--tw-prose-counters);
 }

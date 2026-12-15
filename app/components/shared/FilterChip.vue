@@ -26,7 +26,7 @@ const emit = defineEmits<{
       'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 disabled:pointer-events-none disabled:opacity-50',
       active
         ? 'border-brand-primary bg-brand-primary text-white shadow-xs'
-        : 'border-border-default bg-white text-text-secondary hover:border-brand-primary/40 hover:bg-brand-primary-soft/60 hover:text-brand-primary',
+        : 'border-border-default bg-bg-card text-text-secondary hover:border-brand-primary/40 hover:bg-brand-primary-soft/60 hover:text-brand-primary dark:hover:text-brand-sky',
     ]"
     @click="emit('click', $event)"
   >

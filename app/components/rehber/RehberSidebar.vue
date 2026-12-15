@@ -90,11 +90,11 @@ watch(
       type="button"
       :aria-expanded="mobileOpen"
       aria-controls="rehber-mobile-sidebar"
-      class="flex w-full items-center justify-between gap-3 rounded-xl border border-border-default bg-bg-subtle px-3.5 py-2.5 text-left transition-colors hover:border-brand-primary/40 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+      class="flex w-full items-center justify-between gap-3 rounded-xl border border-border-default bg-bg-subtle px-3.5 py-2.5 text-left transition-colors hover:border-brand-primary/40 hover:bg-bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
       @click="mobileOpen = true"
     >
       <span class="flex min-w-0 items-center gap-2.5">
-        <span class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border-default bg-white text-brand-primary">
+        <span class="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border-default bg-bg-card text-brand-primary dark:text-brand-sky">
           <IconMenu2 class="size-4" :stroke="2" aria-hidden="true" />
         </span>
         <span class="min-w-0">
@@ -107,7 +107,7 @@ watch(
         </span>
       </span>
 
-      <span class="shrink-0 rounded-md border border-border-default bg-white px-2 py-1 text-[11px] font-medium text-brand-primary">
+      <span class="shrink-0 rounded-md border border-border-default bg-bg-card px-2 py-1 text-[11px] font-medium text-brand-primary dark:text-brand-sky">
         Listeyi Aç
       </span>
     </button>
@@ -116,7 +116,7 @@ watch(
       <SheetContent
         id="rehber-mobile-sidebar"
         side="left"
-        class="flex w-[86vw] max-w-xs flex-col gap-0 border-r border-border-default bg-white p-0"
+        class="flex w-[86vw] max-w-xs flex-col gap-0 border-r border-border-default bg-bg-card p-0"
       >
         <SheetHeader class="border-b border-border-default px-5 py-4 text-left">
           <SheetTitle class="text-sm font-bold text-brand-primary">

@@ -173,7 +173,7 @@ useSeoMeta({
             </span>
           </div>
 
-          <h1 class="mt-4 font-heading text-2xl font-extrabold tracking-tight text-brand-primary-deep sm:text-3xl lg:text-4xl">
+          <h1 class="mt-4 font-heading text-2xl font-extrabold tracking-tight text-brand-primary-deep dark:text-text-primary sm:text-3xl lg:text-4xl">
             {{ page.title }}
           </h1>
 

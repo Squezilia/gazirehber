@@ -91,7 +91,7 @@ watch(storageKey, () => {
             'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40',
             vote === 'yes'
               ? 'border-status-success/40 bg-status-success-bg text-status-success'
-              : 'border-border-default bg-white text-text-secondary hover:border-brand-primary/40 hover:bg-brand-primary-soft/50 hover:text-brand-primary',
+              : 'border-border-default bg-bg-card text-text-secondary hover:border-brand-primary/40 hover:bg-brand-primary-soft/50 hover:text-brand-primary dark:hover:text-brand-sky',
           ]"
           @click="submitVote('yes')"
         >
@@ -106,7 +106,7 @@ watch(storageKey, () => {
             'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40',
             vote === 'no'
               ? 'border-status-warning/40 bg-status-warning-bg text-status-warning'
-              : 'border-border-default bg-white text-text-secondary hover:border-border-strong hover:bg-bg-muted/70 hover:text-text-primary',
+              : 'border-border-default bg-bg-card text-text-secondary hover:border-border-strong hover:bg-bg-muted/70 hover:text-text-primary',
           ]"
           @click="submitVote('no')"
         >
@@ -160,7 +160,7 @@ watch(storageKey, () => {
         :href="editOnGithubUrl"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-white px-3.5 text-xs font-medium text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft/50 hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+        class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-bg-card px-3.5 text-xs font-medium text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft/50 hover:text-brand-primary dark:hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
       >
         <IconBrandGithub class="size-4" :stroke="1.9" aria-hidden="true" />
         <span>Bu sayfayı GitHub'da düzenle</span>
@@ -169,7 +169,7 @@ watch(storageKey, () => {
 
       <NuxtLink
         :to="reportErrorUrl"
-        class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-white px-3.5 text-xs font-medium text-text-secondary transition-colors hover:border-status-danger/35 hover:bg-status-danger-bg/60 hover:text-status-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+        class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-default bg-bg-card px-3.5 text-xs font-medium text-text-secondary transition-colors hover:border-status-danger/35 hover:bg-status-danger-bg/60 hover:text-status-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
       >
         <IconAlertTriangle class="size-3.5" :stroke="2" aria-hidden="true" />
         <span>Hata Bildir</span>

@@ -145,16 +145,11 @@ useSeoMeta({
 <template>
   <div>
     <!-- Page Header -->
-    <section class="border-b border-border-default bg-gradient-to-b from-brand-primary-soft/75 to-white">
+    <section class="border-b border-border-default bg-gradient-to-b from-brand-primary-soft/75 to-bg-page">
       <div class="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:py-12">
         <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div class="max-w-2xl">
-            <div class="inline-flex items-center gap-1.5 rounded-full border border-brand-sky bg-white px-3 py-1 text-xs font-semibold text-brand-primary">
-              <IconBook class="size-3.5" :stroke="2" aria-hidden="true" />
-              <span>Bilgi Bankası</span>
-            </div>
-
-            <h1 class="mt-3 font-heading text-3xl font-extrabold tracking-tight text-brand-primary-deep sm:text-4xl">
+            <h1 class="font-heading text-3xl font-extrabold tracking-tight text-brand-primary-deep dark:text-text-primary sm:text-4xl">
               {{ activeCategoryMeta ? `${activeCategoryMeta.label} Rehberleri` : 'Öğrenci Rehberleri' }}
             </h1>
 
@@ -190,7 +185,7 @@ useSeoMeta({
               autocomplete="off"
               placeholder="Başlık, açıklama veya etiketlerde filtrele..."
               aria-label="Rehberlerde ara"
-              class="h-11 w-full rounded-xl border border-border-strong bg-white pr-10 pl-10 text-sm text-text-primary placeholder:text-text-subtle shadow-xs transition-colors focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
+              class="h-11 w-full rounded-xl border border-border-strong bg-bg-card pr-10 pl-10 text-sm text-text-primary placeholder:text-text-subtle shadow-xs transition-colors focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-primary/20"
             >
             <button
               v-if="searchQuery"

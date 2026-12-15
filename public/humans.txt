@@ -1,0 +1,16 @@
+/* TEAM */
+Project: Gazi Rehber
+Maintainers: Gazi Rehber Open-Source Contributors
+Repository: https://github.com/Squezilia/gazirehber
+Site: https://gazirehber.wiki
+Location: Ankara, Turkiye
+
+/* THANKS */
+Gazi Universitesi ogrencileri ve rehbere bilgi, duzeltme veya kod ile katki saglayan tum gonulluler.
+
+/* SITE */
+Last update: 2026/12/15
+Language: Turkish
+Standards: HTML5, CSS3, PWA, llms.txt, RFC 9116 (security.txt), HTTP Accept: text/plain
+Components: Nuxt 4, Vue 3, @nuxt/content v3, Tailwind CSS, shadcn-vue, Tabler Icons, Bun
+Source: https://github.com/Squezilia/gazirehber

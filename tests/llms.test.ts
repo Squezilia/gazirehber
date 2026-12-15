@@ -44,6 +44,9 @@ describe('formatLlmsTxt', () => {
     })
 
     expect(output).toContain('# Gazi Rehber')
+    expect(output).toContain('Accept: text/plain')
+    expect(output).toContain('Content-Type: text/plain; charset=utf-8')
+    expect(output.indexOf('Accept: text/plain')).toBeLessThan(output.indexOf('## Rehberler'))
     expect(output).toContain('## Rehberler')
     expect(output).toContain('### Yeni Başlayanlar')
     expect(output).toContain('### Bürokrasi')

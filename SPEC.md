@@ -58,14 +58,17 @@ Gazi Üniversitesi öğrencilerinin (özellikle yeni başlayanların) akademik b
 │   └── uygulamalar/            # YAML (.yml) formatında öğrenci araçları & proje fikirleri
 │       ├── agno-hesaplayici.yml
 │       └── ...
-├── public/                     # Statik dosyalar (PWA ikonları 192x192, 512x512 vb.)
+├── public/                     # Statik dosyalar (PWA ikonları, humans.txt, .well-known/security.txt)
 ├── server/
 │   ├── api/
 │   │   └── report.post.ts      # Hata bildir / bilgi öner -> GitHub Issue açar
+│   ├── middleware/
+│   │   └── text-plain.ts       # Accept: text/plain içerik müzakeresi (AI ajanları için düz metin)
 │   └── routes/
 │       └── llms.txt.ts         # Tüm rehberlerin LLM dostu düz metin çıktısı
 ├── shared/                     # İstemci ve sunucu ortak tip/Zod şemaları
 ├── tests/                      # Bun otomatik testleri
+├── SECURITY.md                 # Açık kaynak sorumlu bildirim (Responsible Disclosure) politikası
 ├── content.config.ts           # @nuxt/content v3 koleksiyon ve Zod şemaları
 ├── nuxt.config.ts
 └── .env                        # NUXT_PUBLIC_SITE_URL, NUXT_PUBLIC_GITHUB_REPO, NUXT_GITHUB_TOKEN
@@ -207,12 +210,16 @@ Gazi Üniversitesi web sayfalarından veri toplayan veya topluluk katkısı haz�
 * `server/api/report.post.ts` endpoint'i gelen veriyi doğrular (Zod) ve `useRuntimeConfig().githubToken` (`NUXT_GITHUB_TOKEN` ile runtime'da override edilen, sadece ilgili repoda `issues: write` yetkili Fine-Grained PAT) kullanarak GitHub REST API üzerinden otomatik Issue açar.
 * Başarılı gönderimde kullanıcıya açılan Issue'nun linki ve anlaşılır Türkçe onay mesajı, hatalı gönderimde geliştirici jargonu içermeyen sade Türkçe uyarı gösterilir.
 
-### 5.7. AI & LLM Erişilebilirliği (`/llms.txt`)
-* `server/routes/llms.txt.ts` üzerinden `Content-Type: text/plain; charset=utf-8` başlığı ile servis edilir.
-* Proje özeti, tüm rehberlerin başlıkları, kısa açıklamaları ve tam URL'lerini (varsa bağlantılar/uygulamalar dizin linkleriyle birlikte) standart `llms.txt` formatında dinamik olarak listeler.
+### 5.7. AI & LLM Erişilebilirliği (`/llms.txt` & `Accept: text/plain`) ve Web Standartları
+* `server/routes/llms.txt.ts` üzerinden `Content-Type: text/plain; charset=utf-8` başlığı ile servis edilir; `@nuxt/content` koleksiyonlarından her istekte dinamik olarak üretilir.
+* Proje özeti, en başta ajanlar için `Accept: text/plain` kullanım yönergesi, tüm rehberlerin başlıkları, kısa açıklamaları ve tam URL'lerini (bağlantılar/uygulamalar/topluluklar sayılarıyla birlikte) standart `llms.txt` formatında dinamik olarak listeler.
+* `server/middleware/text-plain.ts` ile herhangi bir rehber veya dizin rotasına (`/`, `/rehber`, `/rehber/<slug>`, `/topluluklar`, `/topluluklar/<slug>`, `/baglantilar`, `/uygulamalar`, `/katki`) `Accept: text/plain` başlığıyla GET/HEAD isteği atıldığında `Vary: Accept` ve `Content-Type: text/plain; charset=utf-8` ile temiz düz metin / Markdown dönülür.
+* Güvenlik ve şeffaflık standartları için `public/.well-known/security.txt` (RFC 9116), `SECURITY.md` ve `public/humans.txt` dosyaları sunulur.
 
-### 5.8. PWA Desteği & Boş Durum (Empty State) Standardı
+### 5.8. PWA Desteği, Tema Seçimi & Boş Durum (Empty State) Standardı
 * `@vite-pwa/nuxt` ile `manifest.webmanifest` (uygulama adı, tema rengi, 192x192 ve 512x512 ikonlar) tanımlanır; `registerType: 'autoUpdate'` ile otomatik güncellenir.
+* **Tema Seçimi (Light / Dark / System):** Footer içinde 3 seçenekli (`Açık`, `Koyu`, `Sistem`) tema değiştirici (`ColorModeSwitch.vue` + `useColorMode.ts`) yer alır; FOUC önleyici ön-yükleme betiği ile tarayıcı tercihine göre `.dark` sınıfı uygulanır.
+* **Birleşik Sayfa Şablonu:** Tüm dizin sayfaları (`/rehber`, `/topluluklar`, `/baglantilar`, `/uygulamalar`) ve `/katki` sayfası ortak tam-genişlik yumuşak geçişli başlık şablonunu kullanır; başlık üstü gereksiz rozet/chip kullanılmaz.
 * **Boş Durum Kuralı:** Tüm dizin sayfaları (`/rehber`, `/topluluklar`, `/baglantilar`, `/uygulamalar`), koleksiyon henüz 0 kayıt içerdiğinde veya filtre eşleşmesi olmadığında kırık/boş ekran yerine sade Türkçe boş durum mesajı, filtre sıfırlama (filtre aktifse) ve `/katki` aksiyon butonu gösterir.
 * **404 & Hata Sayfası (`app/error.vue`):** Var olmayan rotalar, geçersiz `/rehber/[...slug]` veya `/topluluklar/[slug]` istekleri ve beklenmedik sunucu hataları geliştirici jargonu içermeyen özel Türkçe hata sayfasıyla karşılanır (`clearError({ redirect: '/' })` ile Ana Sayfaya Dön, Rehberlere Git ve `/katki?type=broken-link` Kırık Link Bildir aksiyonları).
 

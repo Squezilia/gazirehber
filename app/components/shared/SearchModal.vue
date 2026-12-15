@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
   <Dialog v-model:open="isOpen">
     <DialogContent
       :show-close-button="false"
-      class="top-[10%] max-w-[calc(100%-1.5rem)] translate-y-0 gap-0 overflow-hidden rounded-2xl border border-border-default bg-white p-0 shadow-modal sm:top-[12%] sm:max-w-xl"
+      class="top-[10%] max-w-[calc(100%-1.5rem)] translate-y-0 gap-0 overflow-hidden rounded-2xl border border-border-default bg-bg-card p-0 shadow-modal sm:top-[12%] sm:max-w-xl"
     >
       <DialogTitle class="sr-only">
         Gazi Rehber Arama
@@ -220,7 +220,7 @@ onBeforeUnmount(() => {
           </p>
           <button
             type="button"
-            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-default bg-white px-3 text-xs font-medium text-text-secondary hover:bg-bg-subtle"
+            class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-default bg-bg-card px-3 text-xs font-medium text-text-secondary hover:bg-bg-subtle"
             @click="ensureIndex(true)"
           >
             <IconRotate class="size-3.5" :stroke="2" aria-hidden="true" />
@@ -255,7 +255,7 @@ onBeforeUnmount(() => {
                 :class="[
                   'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg border',
                   activeIndex === index
-                    ? 'border-brand-primary/20 bg-white text-brand-primary'
+                    ? 'border-brand-primary/20 bg-bg-card text-brand-primary dark:text-brand-sky'
                     : 'border-border-default bg-bg-subtle text-text-muted',
                 ]"
                 aria-hidden="true"
@@ -355,16 +355,16 @@ onBeforeUnmount(() => {
       <div class="flex items-center justify-between border-t border-border-default bg-bg-subtle px-4 py-2.5 text-[11px] text-text-muted">
         <div class="hidden items-center gap-3 sm:flex">
           <span class="inline-flex items-center gap-1">
-            <kbd class="inline-flex size-5 items-center justify-center rounded border border-border-default bg-white text-text-secondary">
+            <kbd class="inline-flex size-5 items-center justify-center rounded border border-border-default bg-bg-card text-text-secondary">
               <IconArrowUp class="size-3" :stroke="2" />
             </kbd>
-            <kbd class="inline-flex size-5 items-center justify-center rounded border border-border-default bg-white text-text-secondary">
+            <kbd class="inline-flex size-5 items-center justify-center rounded border border-border-default bg-bg-card text-text-secondary">
               <IconArrowDown class="size-3" :stroke="2" />
             </kbd>
             <span>gezin</span>
           </span>
           <span class="inline-flex items-center gap-1">
-            <kbd class="inline-flex h-5 items-center justify-center rounded border border-border-default bg-white px-1 text-text-secondary">
+            <kbd class="inline-flex h-5 items-center justify-center rounded border border-border-default bg-bg-card px-1 text-text-secondary">
               <IconCornerDownLeft class="size-3" :stroke="2" />
             </kbd>
             <span>aç</span>

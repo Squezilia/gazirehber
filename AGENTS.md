@@ -153,16 +153,20 @@ gazirehber/
 │   ├── topluluklar/            # Turkish YAML (.yml) student club entries
 │   ├── baglantilar/            # Turkish YAML (.yml) official university links
 │   └── uygulamalar/            # Turkish YAML (.yml) student tools & ideas
-├── public/                     # Static assets (PWA icons 192x192, 512x512, etc.)
+├── public/                     # Static assets (PWA icons, humans.txt, .well-known/security.txt)
 ├── server/
 │   ├── api/
 │   │   └── report.post.ts      # Zod-validated GitHub Issue creation endpoint
-│   └── routes/
-│       └── llms.txt.ts         # Dynamic plain-text LLM index (/llms.txt)
+│   ├── middleware/
+│   │   └── text-plain.ts       # Accept: text/plain content negotiation for agents
+│   ├── routes/
+│   │   └── llms.txt.ts         # Dynamic plain-text LLM index (/llms.txt)
+│   └── utils/                  # Server formatting & GitHub/plain-text helpers
 ├── shared/                     # Shared types/schemas used by both app/ and server/
 ├── tests/                      # Bun automated tests (server handlers, schema checks)
 ├── content.config.ts           # @nuxt/content v3 collections & Zod schemas
 ├── nuxt.config.ts              # Nuxt 4, Tailwind, shadcn-vue, Content v3, PWA config
+├── SECURITY.md                 # Responsible disclosure & safe harbor security policy
 ├── SPEC.md                     # Technical specification
 └── .env.example                # Documented environment variables
 ```

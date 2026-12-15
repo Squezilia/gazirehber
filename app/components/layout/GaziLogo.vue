@@ -1,12 +1,10 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    theme?: 'light' | 'dark'
-    compact?: boolean
+    theme?: 'auto' | 'light' | 'dark'
   }>(),
   {
-    theme: 'light',
-    compact: false,
+    theme: 'auto',
   },
 )
 </script>
@@ -20,23 +18,30 @@ withDefaults(
       height="36"
       class="size-9 shrink-0 rounded-full"
     >
-    <span class="flex flex-col leading-none">
-      <span class="flex items-baseline gap-1 text-[17px] tracking-tight">
-        <span :class="theme === 'dark' ? 'font-bold text-white' : 'font-bold text-brand-primary'">
-          Gazi
-        </span>
-        <span :class="theme === 'dark' ? 'font-semibold text-brand-sky' : 'font-semibold text-brand-teal'">
-          Rehber
-        </span>
-      </span>
+    <span class="inline-flex items-baseline text-[17px] leading-none tracking-tight">
       <span
-        v-if="!compact"
         :class="[
-          'mt-1 font-mono text-[9.5px] font-medium tracking-[0.14em] uppercase',
-          theme === 'dark' ? 'text-brand-sky/75' : 'text-text-muted',
+          'font-bold',
+          theme === 'dark'
+            ? 'text-white'
+            : theme === 'light'
+              ? 'text-brand-primary'
+              : 'text-brand-primary dark:text-white',
         ]"
       >
-        ÖĞRENCİ WİKİSİ
+        Gazi
+      </span>
+      <span
+        :class="[
+          'font-bold',
+          theme === 'dark'
+            ? 'text-brand-sky'
+            : theme === 'light'
+              ? 'text-brand-teal'
+              : 'text-brand-teal dark:text-brand-sky',
+        ]"
+      >
+        Rehber
       </span>
     </span>
   </span>

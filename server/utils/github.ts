@@ -243,6 +243,13 @@ export function formatLlmsTxt(params: LlmsTxtParams): string {
     '',
     '> Gazi Üniversitesi öğrencileri için akademik bürokrasi, kampüs yaşamı, öğrenci toplulukları, merkezi üniversite bağlantıları ve açık kaynaklı öğrenci araçları rehberi.',
     '',
+    '## Yapay Zeka Ajanları İçin Düz Metin Erişimi (`Accept: text/plain`)',
+    '',
+    'Bu sitedeki rehber ve dizin sayfalarına `Accept: text/plain` HTTP başlığı ile GET isteği gönderdiğinizde, sunucu HTML yerine doğrudan `Content-Type: text/plain; charset=utf-8` formatında temiz düz metin / Markdown döner.',
+    '',
+    `- Örnek: \`curl -H "Accept: text/plain" ${baseUrl}/rehber/obs-bys-rehberi\``,
+    '- Desteklenen yollar: `/`, `/rehber`, `/rehber/<slug>`, `/topluluklar`, `/topluluklar/<slug>`, `/baglantilar`, `/uygulamalar`, `/katki`',
+    '',
     '## Rehberler',
     '',
   ]

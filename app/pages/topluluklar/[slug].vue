@@ -49,6 +49,17 @@ if (!club.value) {
   })
 }
 
+watch(club, (nextClub) => {
+  if (!nextClub) {
+    showError(createError({
+      statusCode: 404,
+      statusMessage: 'Not Found',
+      message: 'Topluluk bulunamadı',
+      fatal: true,
+    }))
+  }
+})
+
 useSeoMeta({
   title: () => `${club.value?.name ?? 'Topluluk'} · Öğrenci Toplulukları · Gazi Rehber`,
   description: () => club.value?.description ?? 'Gazi Üniversitesi öğrenci topluluğu detay sayfası.',
@@ -159,30 +170,40 @@ const updateProposalUrl = computed(() =>
 
 <template>
   <div v-if="club" class="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 sm:py-10">
-    <!-- Breadcrumb -->
-    <nav aria-label="Sayfa konumu" class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-text-muted sm:text-sm">
+    <!-- Top Bar: Back Link & Breadcrumb -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <NuxtLink
         to="/topluluklar"
-        class="transition-colors hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-border-default bg-bg-card px-3 py-1.5 text-xs font-semibold text-text-secondary transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft hover:text-brand-primary dark:hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40 sm:text-sm"
       >
-        Topluluklar
+        <IconArrowLeft class="size-4" :stroke="2" aria-hidden="true" />
+        <span>Tüm topluluklara dön</span>
       </NuxtLink>
-      <IconChevronRight class="size-3.5 text-text-subtle" :stroke="2" aria-hidden="true" />
-      <NuxtLink
-        :to="`/topluluklar?category=${encodeURIComponent(club.category)}`"
-        class="transition-colors hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
-      >
-        {{ club.category }}
-      </NuxtLink>
-      <IconChevronRight class="size-3.5 text-text-subtle" :stroke="2" aria-hidden="true" />
-      <span class="truncate text-text-primary">{{ club.name }}</span>
-    </nav>
+
+      <nav aria-label="Sayfa konumu" class="flex flex-wrap items-center gap-1.5 text-xs font-medium text-text-muted sm:text-sm">
+        <NuxtLink
+          to="/topluluklar"
+          class="transition-colors hover:text-brand-primary dark:hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+        >
+          Topluluklar
+        </NuxtLink>
+        <IconChevronRight class="size-3.5 text-text-subtle" :stroke="2" aria-hidden="true" />
+        <NuxtLink
+          :to="`/topluluklar?category=${encodeURIComponent(club.category)}`"
+          class="transition-colors hover:text-brand-primary dark:hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+        >
+          {{ club.category }}
+        </NuxtLink>
+        <IconChevronRight class="size-3.5 text-text-subtle" :stroke="2" aria-hidden="true" />
+        <span class="truncate text-text-primary">{{ club.name }}</span>
+      </nav>
+    </div>
 
     <!-- Club Header Card -->
     <header class="mt-5 rounded-2xl border border-border-default bg-bg-subtle/60 p-6 sm:p-8">
       <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
         <div
-          class="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-brand-primary-subtle bg-brand-primary-soft font-mono text-xl font-bold tracking-tight text-brand-primary sm:size-18"
+          class="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-brand-primary-subtle bg-brand-primary-soft font-mono text-xl font-bold tracking-tight text-brand-primary dark:text-brand-sky sm:size-18"
           aria-hidden="true"
         >
           {{ monogram }}
@@ -203,16 +224,16 @@ const updateProposalUrl = computed(() =>
             />
             <span
               v-if="club.verifiedTerm"
-              class="inline-flex items-center gap-1 rounded-full border border-border-default bg-white px-2.5 py-1 text-xs font-medium text-text-secondary"
+              class="inline-flex items-center gap-1 rounded-full border border-border-default bg-bg-card px-2.5 py-1 text-xs font-medium text-text-secondary"
             >
               <IconCircleCheck class="size-3.5 text-status-success" :stroke="2" aria-hidden="true" />
               <span>{{ club.verifiedTerm }} Doğrulandı</span>
             </span>
             <span
               v-if="club.memberCount"
-              class="inline-flex items-center gap-1 rounded-full border border-border-default bg-white px-2.5 py-1 text-xs font-medium text-text-secondary"
+              class="inline-flex items-center gap-1 rounded-full border border-border-default bg-bg-card px-2.5 py-1 text-xs font-medium text-text-secondary"
             >
-              <IconUsers class="size-3.5 text-brand-primary" :stroke="2" aria-hidden="true" />
+              <IconUsers class="size-3.5 text-brand-primary dark:text-brand-sky" :stroke="2" aria-hidden="true" />
               <span>{{ club.memberCount }} üye</span>
             </span>
           </div>
@@ -230,10 +251,10 @@ const updateProposalUrl = computed(() =>
 
     <!-- Main 2-Column Content -->
     <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-      <!-- Left / Main Column -->
-      <div class="space-y-8 lg:col-span-8">
+      <!-- Left / Main Column (open editorial flow without card wrappers) -->
+      <div class="divide-y divide-border-subtle lg:col-span-8">
         <!-- About -->
-        <section v-if="club.about" class="rounded-xl border border-border-default bg-bg-card p-6">
+        <section v-if="club.about" class="pb-7 first:pt-0 not-first:pt-7">
           <h2 class="text-lg font-semibold tracking-tight text-text-primary">
             Topluluk Hakkında
           </h2>
@@ -243,9 +264,9 @@ const updateProposalUrl = computed(() =>
         </section>
 
         <!-- Tags / Interests -->
-        <section v-if="club.tags && club.tags.length > 0" class="rounded-xl border border-border-default bg-bg-card p-6">
+        <section v-if="club.tags && club.tags.length > 0" class="pb-7 first:pt-0 not-first:pt-7">
           <div class="flex items-center gap-2">
-            <IconTag class="size-4 text-brand-primary" :stroke="2" aria-hidden="true" />
+            <IconTag class="size-4 text-brand-primary dark:text-brand-sky" :stroke="2" aria-hidden="true" />
             <h2 class="text-lg font-semibold tracking-tight text-text-primary">
               İlgi Alanları
             </h2>
@@ -263,10 +284,10 @@ const updateProposalUrl = computed(() =>
         </section>
 
         <!-- Events -->
-        <section v-if="sortedEvents.length > 0" class="rounded-xl border border-border-default bg-bg-card p-6">
+        <section v-if="sortedEvents.length > 0" class="pb-7 first:pt-0 not-first:pt-7">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <IconCalendar class="size-4 text-brand-primary" :stroke="2" aria-hidden="true" />
+              <IconCalendar class="size-4 text-brand-primary dark:text-brand-sky" :stroke="2" aria-hidden="true" />
               <h2 class="text-lg font-semibold tracking-tight text-text-primary">
                 Yaklaşan & Son Etkinlikler
               </h2>
@@ -276,15 +297,15 @@ const updateProposalUrl = computed(() =>
             </span>
           </div>
 
-          <div class="mt-4 space-y-3">
+          <div class="mt-4 divide-y divide-border-subtle">
             <article
               v-for="(eventItem, idx) in sortedEvents"
               :key="`${eventItem.date}-${eventItem.title}-${idx}`"
-              class="flex flex-col gap-3 rounded-xl border border-border-default bg-bg-subtle/50 p-4 sm:flex-row sm:items-center sm:justify-between"
+              class="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
             >
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2 text-xs text-text-muted">
-                  <span class="inline-flex items-center gap-1 font-medium text-brand-primary">
+                  <span class="inline-flex items-center gap-1 font-medium text-brand-primary dark:text-brand-sky">
                     <IconCalendar class="size-3.5" :stroke="2" aria-hidden="true" />
                     <time :datetime="eventItem.date">{{ formatTurkishDate(eventItem.date) }}</time>
                   </span>
@@ -314,7 +335,7 @@ const updateProposalUrl = computed(() =>
         <!-- Fallback note when all optional main sections are omitted -->
         <section
           v-if="!hasMainContent"
-          class="rounded-xl border border-dashed border-border-strong bg-bg-subtle/50 p-6 text-sm text-text-muted"
+          class="py-2 text-sm leading-relaxed text-text-muted"
         >
           Bu topluluk için henüz uzun tanıtım, ilgi alanı veya etkinlik takvimi eklenmemiştir. Sağdaki kanallardan toplulukla iletişime geçebilir veya güncelleme önerebilirsiniz.
         </section>
@@ -335,10 +356,10 @@ const updateProposalUrl = computed(() =>
               :href="channel.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center justify-between gap-3 rounded-lg border border-border-default bg-bg-subtle/60 px-3.5 py-2.5 text-sm font-medium text-text-primary transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+              class="flex items-center justify-between gap-3 rounded-lg border border-border-default bg-bg-subtle/60 px-3.5 py-2.5 text-sm font-medium text-text-primary transition-colors hover:border-brand-primary/40 hover:bg-brand-primary-soft hover:text-brand-primary dark:hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
             >
               <span class="inline-flex items-center gap-2.5">
-                <component :is="channel.icon" class="size-4.5 text-brand-primary" :stroke="1.9" aria-hidden="true" />
+                <component :is="channel.icon" class="size-4.5 text-brand-primary dark:text-brand-sky" :stroke="1.9" aria-hidden="true" />
                 <span>{{ channel.label }}</span>
               </span>
               <IconExternalLink class="size-4 text-text-subtle" :stroke="1.9" aria-hidden="true" />
@@ -389,7 +410,7 @@ const updateProposalUrl = computed(() =>
         <!-- Outdated Info CTA -->
         <section class="rounded-xl border border-brand-primary-subtle bg-brand-primary-soft/70 p-5">
           <div class="flex items-start gap-2.5">
-            <IconInfoCircle class="mt-0.5 size-4.5 shrink-0 text-brand-primary" :stroke="2" aria-hidden="true" />
+            <IconInfoCircle class="mt-0.5 size-4.5 shrink-0 text-brand-primary dark:text-brand-sky" :stroke="2" aria-hidden="true" />
             <div>
               <h2 class="text-sm font-semibold text-text-primary">
                 Bilgi Eski mi?
@@ -406,14 +427,6 @@ const updateProposalUrl = computed(() =>
             </div>
           </div>
         </section>
-
-        <NuxtLink
-          to="/topluluklar"
-          class="inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
-        >
-          <IconArrowLeft class="size-4" :stroke="2" aria-hidden="true" />
-          <span>Tüm topluluklara dön</span>
-        </NuxtLink>
       </aside>
     </div>
   </div>

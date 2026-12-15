@@ -22,7 +22,7 @@ function isActive(path: string): boolean {
 
 <template>
   <header
-    class="sticky top-0 z-40 w-full border-b border-border-default bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/85"
+    class="sticky top-0 z-40 w-full border-b border-border-default bg-bg-page/95 backdrop-blur-md supports-[backdrop-filter]:bg-bg-page/85"
   >
     <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
       <!-- Brand -->
@@ -68,7 +68,7 @@ function isActive(path: string): boolean {
         <button
           type="button"
           aria-label="Rehberlerde ara"
-          class="inline-flex size-9 items-center justify-center rounded-lg border border-border-default bg-bg-subtle text-text-secondary transition-colors hover:border-border-strong hover:bg-white hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+          class="inline-flex size-9 items-center justify-center rounded-lg border border-border-default bg-bg-subtle text-text-secondary transition-colors hover:border-border-strong hover:bg-bg-card hover:text-brand-primary dark:hover:text-brand-sky focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
           @click="openSearch()"
         >
           <IconSearch class="size-4.5" :stroke="2" aria-hidden="true" />
@@ -78,7 +78,7 @@ function isActive(path: string): boolean {
           type="button"
           aria-label="Menüyü aç"
           :aria-expanded="mobileMenuOpen"
-          class="inline-flex size-9 items-center justify-center rounded-lg border border-border-default bg-white text-text-primary transition-colors hover:border-border-strong hover:bg-bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
+          class="inline-flex size-9 items-center justify-center rounded-lg border border-border-default bg-bg-card text-text-primary transition-colors hover:border-border-strong hover:bg-bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary/40"
           @click="mobileMenuOpen = true"
         >
           <IconMenu2 class="size-5" :stroke="2" aria-hidden="true" />
