@@ -118,7 +118,7 @@ function handleReload() {
 
         <!-- Copy & Recovery Actions -->
         <div class="text-center">
-          <p class="font-mono text-sm font-semibold tracking-widest text-brand-teal">
+          <p class="font-mono text-sm font-semibold tracking-widest text-brand-teal-text">
             404
           </p>
 

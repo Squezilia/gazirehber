@@ -37,8 +37,8 @@ withDefaults(
           theme === 'dark'
             ? 'text-brand-sky'
             : theme === 'light'
-              ? 'text-brand-teal'
-              : 'text-brand-teal dark:text-brand-sky',
+              ? 'text-brand-teal-text'
+              : 'text-brand-teal-text dark:text-brand-sky',
         ]"
       >
         Rehber

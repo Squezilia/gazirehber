@@ -44,6 +44,7 @@
   --color-brand-sky-strong: var(--brand-sky-strong);
   --color-brand-teal: var(--brand-teal);
   --color-brand-teal-hover: var(--brand-teal-hover);
+  --color-brand-teal-text: var(--brand-teal-text);
   --color-brand-teal-soft: var(--brand-teal-soft);
 
   /* Surface Colors */
@@ -162,6 +163,7 @@
   --brand-sky-strong: #7cc7f0;
   --brand-teal: #00a3b4;
   --brand-teal-hover: #008b9a;
+  --brand-teal-text: #007c8a;
   --brand-teal-soft: #e3f7f9;
 
   /* Surface Colors */
@@ -262,6 +264,7 @@
   --brand-sky-strong: #58b4e8;
   --brand-teal: #22c1d3;
   --brand-teal-hover: #38d2e3;
+  --brand-teal-text: #22c1d3;
   --brand-teal-soft: rgba(34, 193, 211, 0.15);
 
   /* Surface Colors */
