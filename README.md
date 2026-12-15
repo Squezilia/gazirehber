@@ -207,3 +207,12 @@ Ağ erişimi ve HTTPS için sunucuda `cloudflared` servisini başlatıp Cloudfla
 - **Güvenlik Politikası:** [SECURITY.md](./SECURITY.md)
 
 Güvenlik açıklarını herkese açık Issue veya `/katki` formu üzerinden **bildirmeyin**; bunun yerine [GitHub Private Vulnerability Reporting](https://github.com/Squezilia/gazirehber/security/advisories/new) bağlantısını kullanın.
+
+---
+
+## Lisans
+
+Bu depo çift lisanslıdır:
+
+- **Kaynak Kod (`app/`, `server/`, `shared/`, `tests/` ve yapılandırma dosyaları):** [Apache License 2.0](./LICENSE) (`Apache-2.0`)
+- **İçerik (`content/` altındaki tüm rehber, topluluk, bağlantı ve uygulama kayıtları):** [Creative Commons Attribution-ShareAlike 4.0 International](./content/LICENSE) (`CC-BY-SA-4.0`)
