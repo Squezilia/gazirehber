@@ -19,10 +19,53 @@ export interface RateLimiterOptions {
 export interface RateLimitResult {
   allowed: boolean
   retryAfterSeconds: number
+  remaining: number
 }
 
 export interface RateLimiter {
+  peek(key: string, now?: number): RateLimitResult
   check(key: string, now?: number): RateLimitResult
+  reset(): void
+}
+
+export type AbuseRejectReason =
+  | 'device-daily'
+  | 'ip-burst'
+  | 'ip-daily'
+  | 'global-burst'
+  | 'global-daily'
+  | 'duplicate'
+
+export interface ReportAbuseGuardInput {
+  ip: string
+  deviceKey: string
+  contentHash: string
+  now?: number
+}
+
+export interface ReportAbuseGuardResult {
+  allowed: boolean
+  reason?: AbuseRejectReason
+  retryAfterSeconds: number
+  remainingDeviceDaily: number
+}
+
+export interface ReportAbuseGuardOptions {
+  deviceDailyMax?: number
+  deviceDailyWindowMs?: number
+  ipBurstMax?: number
+  ipBurstWindowMs?: number
+  ipDailyMax?: number
+  ipDailyWindowMs?: number
+  globalBurstMax?: number
+  globalBurstWindowMs?: number
+  globalDailyMax?: number
+  globalDailyWindowMs?: number
+  duplicateWindowMs?: number
+}
+
+export interface ReportAbuseGuard {
+  check(input: ReportAbuseGuardInput): ReportAbuseGuardResult
   reset(): void
 }
 
@@ -113,39 +156,52 @@ export function createRateLimiter(options: RateLimiterOptions): RateLimiter {
     }
   }
 
-  return {
-    check(key: string, now: number = Date.now()): RateLimitResult {
-      if (maxRequests <= 0) {
-        return {
-          allowed: false,
-          retryAfterSeconds: Math.max(1, Math.ceil(windowMs / 1000)),
-        }
+  const evaluate = (key: string, now: number, consume: boolean): RateLimitResult => {
+    if (maxRequests <= 0) {
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(1, Math.ceil(windowMs / 1000)),
+        remaining: 0,
       }
+    }
 
-      const existing = store.get(key) ?? []
-      const active = existing.filter(ts => now - ts < windowMs)
+    const existing = store.get(key) ?? []
+    const active = existing.filter(ts => now - ts < windowMs)
 
-      if (active.length >= maxRequests) {
-        store.set(key, active)
-        const oldest = Math.min(...active)
-        const remainingMs = Math.max(1, windowMs - (now - oldest))
-        return {
-          allowed: false,
-          retryAfterSeconds: Math.ceil(remainingMs / 1000),
-        }
+    if (active.length >= maxRequests) {
+      store.set(key, active)
+      const oldest = Math.min(...active)
+      const remainingMs = Math.max(1, windowMs - (now - oldest))
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.ceil(remainingMs / 1000),
+        remaining: 0,
       }
+    }
 
+    if (consume) {
       if (!store.has(key) && store.size >= MAX_RATE_LIMIT_KEYS) {
         pruneStaleKeys(now)
       }
 
       active.push(now)
       store.set(key, active)
+    }
 
-      return {
-        allowed: true,
-        retryAfterSeconds: 0,
-      }
+    return {
+      allowed: true,
+      retryAfterSeconds: 0,
+      remaining: Math.max(0, maxRequests - active.length),
+    }
+  }
+
+  return {
+    peek(key: string, now: number = Date.now()): RateLimitResult {
+      return evaluate(key, now, false)
+    },
+
+    check(key: string, now: number = Date.now()): RateLimitResult {
+      return evaluate(key, now, true)
     },
 
     reset() {
@@ -158,6 +214,156 @@ export const reportRateLimiter = createRateLimiter({
   windowMs: 10 * 60 * 1000,
   maxRequests: 5,
 })
+
+const ONE_HOUR_MS = 60 * 60 * 1000
+const ONE_DAY_MS = 24 * ONE_HOUR_MS
+const GLOBAL_KEY = '__global__'
+
+/**
+ * Multi-layer abuse guard protecting the anonymous /api/report endpoint and the
+ * maintainer's GitHub account:
+ * - Per-device-fingerprint daily quota (default 3 / 24h)
+ * - Per-IP burst & daily quota (Eduroam shared NAT friendly: 3 / 15m, 10 / 24h)
+ * - Global circuit breaker (6 / 10m, 25 / 24h across all users)
+ * - Duplicate content cooldown (same normalized payload blocked for 1h)
+ */
+export function createReportAbuseGuard(options: ReportAbuseGuardOptions = {}): ReportAbuseGuard {
+  const deviceDaily = createRateLimiter({
+    windowMs: options.deviceDailyWindowMs ?? ONE_DAY_MS,
+    maxRequests: options.deviceDailyMax ?? 3,
+  })
+  const ipBurst = createRateLimiter({
+    windowMs: options.ipBurstWindowMs ?? 15 * 60 * 1000,
+    maxRequests: options.ipBurstMax ?? 3,
+  })
+  const ipDaily = createRateLimiter({
+    windowMs: options.ipDailyWindowMs ?? ONE_DAY_MS,
+    maxRequests: options.ipDailyMax ?? 10,
+  })
+  const globalBurst = createRateLimiter({
+    windowMs: options.globalBurstWindowMs ?? 10 * 60 * 1000,
+    maxRequests: options.globalBurstMax ?? 6,
+  })
+  const globalDaily = createRateLimiter({
+    windowMs: options.globalDailyWindowMs ?? ONE_DAY_MS,
+    maxRequests: options.globalDailyMax ?? 25,
+  })
+  const duplicateContent = createRateLimiter({
+    windowMs: options.duplicateWindowMs ?? ONE_HOUR_MS,
+    maxRequests: 1,
+  })
+
+  return {
+    check({ ip, deviceKey, contentHash, now = Date.now() }: ReportAbuseGuardInput): ReportAbuseGuardResult {
+      const checks: Array<{ reason: AbuseRejectReason, result: RateLimitResult }> = [
+        { reason: 'duplicate', result: duplicateContent.peek(contentHash, now) },
+        { reason: 'device-daily', result: deviceDaily.peek(deviceKey, now) },
+        { reason: 'ip-burst', result: ipBurst.peek(ip, now) },
+        { reason: 'ip-daily', result: ipDaily.peek(ip, now) },
+        { reason: 'global-burst', result: globalBurst.peek(GLOBAL_KEY, now) },
+        { reason: 'global-daily', result: globalDaily.peek(GLOBAL_KEY, now) },
+      ]
+
+      for (const entry of checks) {
+        if (!entry.result.allowed) {
+          return {
+            allowed: false,
+            reason: entry.reason,
+            retryAfterSeconds: entry.result.retryAfterSeconds,
+            remainingDeviceDaily: deviceDaily.peek(deviceKey, now).remaining,
+          }
+        }
+      }
+
+      const deviceResult = deviceDaily.check(deviceKey, now)
+      ipBurst.check(ip, now)
+      ipDaily.check(ip, now)
+      globalBurst.check(GLOBAL_KEY, now)
+      globalDaily.check(GLOBAL_KEY, now)
+      duplicateContent.check(contentHash, now)
+
+      return {
+        allowed: true,
+        retryAfterSeconds: 0,
+        remainingDeviceDaily: deviceResult.remaining,
+      }
+    },
+
+    reset() {
+      deviceDaily.reset()
+      ipBurst.reset()
+      ipDaily.reset()
+      globalBurst.reset()
+      globalDaily.reset()
+      duplicateContent.reset()
+    },
+  }
+}
+
+export const reportAbuseGuard = createReportAbuseGuard()
+
+/**
+ * Pure TypeScript 128-bit deterministic hex hash (zero Node-only type deps).
+ */
+function stableHashHex(input: string): string {
+  let h1 = 0x811C9DC5
+  let h2 = 0x9E3779B9
+  let h3 = 0x85EBCA6B
+  let h4 = 0xC2B2AE35
+
+  for (let i = 0; i < input.length; i++) {
+    const c = input.charCodeAt(i)
+    h1 = Math.imul(h1 ^ c, 0x01000193)
+    h2 = Math.imul(h2 ^ (c + (i & 0xFF)), 0x85EBCA6B)
+    h3 = Math.imul(h3 ^ (c ^ (i >>> 3)), 0xC2B2AE35)
+    h4 = Math.imul(h4 ^ ((c << 5) - c + i), 0x27D4EB2F)
+  }
+
+  h1 = Math.imul(h1 ^ (h2 >>> 15), 0x85EBCA6B)
+  h2 = Math.imul(h2 ^ (h3 >>> 13), 0xC2B2AE35)
+  h3 = Math.imul(h3 ^ (h4 >>> 16), 0x27D4EB2F)
+  h4 = Math.imul(h4 ^ (h1 >>> 14), 0x165667B1)
+
+  return [h1, h2, h3, h4]
+    .map(n => (n >>> 0).toString(16).padStart(8, '0'))
+    .join('')
+}
+
+/**
+ * Normalizes the client-supplied fingerprint or derives a server-side fallback
+ * hash from IP + browser headers when called directly without JS.
+ */
+export function extractDeviceFingerprint(
+  headers: HeaderInput,
+  clientFingerprint: string | undefined,
+  clientIp: string,
+): string {
+  const cleaned = clientFingerprint?.trim().toLowerCase()
+  if (cleaned && /^[a-f0-9]{16,128}$/.test(cleaned)) {
+    return `fp:${cleaned}`
+  }
+
+  const ua = readHeaderValue(headers, 'user-agent') ?? ''
+  const lang = readHeaderValue(headers, 'accept-language') ?? ''
+  const secUa = readHeaderValue(headers, 'sec-ch-ua') ?? ''
+  const fallbackDigest = stableHashHex(`${clientIp}|${ua}|${lang}|${secUa}`)
+
+  return `srv:${fallbackDigest}`
+}
+
+/**
+ * Produces a deterministic hash of normalized report content for duplicate
+ * submission cooldown checks.
+ */
+export function hashReportContent(input: Pick<ReportInput, 'type' | 'topic' | 'description'>): string {
+  const normalized = [
+    input.type,
+    input.topic.trim().toLowerCase().replace(/\s+/g, ' '),
+    input.description.trim().toLowerCase().replace(/\s+/g, ' '),
+  ].join('\n')
+
+  return stableHashHex(normalized)
+}
 
 function readHeaderValue(headers: HeaderInput, targetName: string): string | undefined {
   if (!headers) {

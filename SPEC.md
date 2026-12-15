@@ -207,8 +207,13 @@ Gazi Üniversitesi web sayfalarından veri toplayan veya topluluk katkısı haz�
 
 ### 5.6. Hata Bildir / Bilgi & Uygulama Öner Formu (`/katki` ve `POST /api/report`)
 * Kullanıcının form üzerinden (Sayfa/Konu, Tür: Hata Bildir / Yeni Bilgi Öner / Kırık Link / Uygulama & Fikir Öner, Açıklama, İsteğe bağlı İletişim) gönderim yapmasını sağlar; `?type=` ve `?topic=` sorgu parametreleriyle ön-doldurma desteklenir.
-* `server/api/report.post.ts` endpoint'i gelen veriyi doğrular (Zod) ve `useRuntimeConfig().githubToken` (`NUXT_GITHUB_TOKEN` ile runtime'da override edilen, sadece ilgili repoda `issues: write` yetkili Fine-Grained PAT) kullanarak GitHub REST API üzerinden otomatik Issue açar.
-* Başarılı gönderimde kullanıcıya açılan Issue'nun linki ve anlaşılır Türkçe onay mesajı, hatalı gönderimde geliştirici jargonu içermeyen sade Türkçe uyarı gösterilir.
+* `server/api/report.post.ts` endpoint'i gelen veriyi doğrular (Zod), honeypot alanı (`website`) kontrol eder ve çok katmanlı kötüye kullanım koruması (`reportAbuseGuard`) uygular:
+  * **Cihaz Parmak İzi Kotası:** İstemcide üretilen SHA-256 cihaz parmak izi (`app/utils/deviceFingerprint.ts`; JS olmadan gelen isteklerde sunucu başlık özeti fallback'i) başına **günde 3 bildirim**.
+  * **IP Kotası (Eduroam NAT uyumlu):** IP başına **15 dakikada 3**, **günde 10 bildirim**.
+  * **Global Devre Kesici:** Tüm kullanıcılar toplamında **10 dakikada 6**, **günde 25 Issue** tavanı (bakımcının GitHub hesabını toplu bot spam'inden korur).
+  * **Tekrar İçerik Koruması:** Aynı normalize edilmiş bildirim içeriği 1 saat boyunca tekrarlanamaz.
+* `useRuntimeConfig().githubToken` (`NUXT_GITHUB_TOKEN` ile runtime'da override edilen, sadece ilgili repoda `issues: write` yetkili Fine-Grained PAT) kullanarak GitHub REST API üzerinden otomatik Issue açar (IP veya cihaz parmak izi hiçbir zaman Issue metnine yazılmaz).
+* Başarılı gönderimde kullanıcıya açılan Issue linki, kalan günlük anonim hak sayısı ve anlaşılır Türkçe onay mesajı; limit aşıldığında (HTTP 429) kalan katkıları doğrudan GitHub üzerinden göndermeye yönlendiren sade Türkçe uyarı gösterilir.
 
 ### 5.7. AI & LLM Erişilebilirliği (`/llms.txt` & `Accept: text/plain`) ve Web Standartları
 * `server/routes/llms.txt.ts` üzerinden `Content-Type: text/plain; charset=utf-8` başlığı ile servis edilir; `@nuxt/content` koleksiyonlarından her istekte dinamik olarak üretilir.

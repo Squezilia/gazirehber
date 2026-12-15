@@ -29,6 +29,7 @@ interface ReportSuccessResponse {
   ok: boolean
   issueNumber: number
   issueUrl: string
+  remainingDaily?: number
 }
 
 interface ReportFieldErrors {
@@ -176,9 +177,13 @@ async function handleSubmit() {
   isSubmitting.value = true
 
   try {
+    const deviceFingerprint = await getDeviceFingerprint()
     const response = await $fetch<ReportSuccessResponse>('/api/report', {
       method: 'POST',
-      body: parsed.data,
+      body: {
+        ...parsed.data,
+        ...(deviceFingerprint ? { deviceFingerprint } : {}),
+      },
     })
 
     submittedIssue.value = response
@@ -248,6 +253,18 @@ function resetForm() {
                 Katkın için teşekkürler. Bildirimin topluluk inceleme listesine
                 <strong class="font-mono font-semibold text-brand-primary dark:text-brand-sky">#{{ submittedIssue.issueNumber }}</strong>
                 numarasıyla eklendi; gönüllü öğrenciler tarafından kontrol edilip rehbere yansıtılacak.
+              </p>
+
+              <p
+                v-if="typeof submittedIssue.remainingDaily === 'number'"
+                class="mt-2 text-xs text-text-muted"
+              >
+                <template v-if="submittedIssue.remainingDaily > 0">
+                  Spam koruması kapsamında bugün bu cihazdan {{ submittedIssue.remainingDaily }} anonim bildirim hakkın kaldı.
+                </template>
+                <template v-else>
+                  Bugünkü anonim bildirim hakkını doldurdun; diğer katkılarını doğrudan GitHub üzerinden gönderebilirsin.
+                </template>
               </p>
 
               <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -475,7 +492,7 @@ function resetForm() {
             <!-- Submit Bar -->
             <div class="mt-7 flex flex-col gap-3 border-t border-border-subtle pt-5 sm:flex-row sm:items-center sm:justify-between">
               <p class="text-xs leading-relaxed text-text-muted">
-                Gönderdiğin bildirim herkese açık topluluk listesinde yayınlanır; kişisel numara veya şifre paylaşma.
+                Bildirim herkese açık inceleme listesinde yayınlanır; kişisel numara veya şifre paylaşma. Spam koruması için anonim form cihaz başına günde 3 bildirimle sınırlıdır.
               </p>
 
               <Button

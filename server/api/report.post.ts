@@ -3,11 +3,23 @@ import { reportSchema } from '../../shared/schemas/report'
 import {
   buildGithubIssuePayload,
   extractClientIp,
-  reportRateLimiter,
+  extractDeviceFingerprint,
+  hashReportContent,
+  reportAbuseGuard,
+  type AbuseRejectReason,
 } from '../utils/github'
 
 const GITHUB_REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/
 const GENERIC_BOT_ERROR = 'Bildirim doğrulaması başarısız oldu. Lütfen sayfayı yenileyip tekrar dene.'
+
+const ABUSE_REJECT_MESSAGES: Record<AbuseRejectReason, string> = {
+  'device-daily': 'Bugünkü anonim bildirim hakkın (3 bildirim) doldu. Kalan katkılarını doğrudan GitHub hesabınla Issue veya PR açarak paylaşabilirsin.',
+  'ip-burst': 'Kısa sürede çok fazla bildirim gönderildi. Bir süre bekleyebilir veya doğrudan GitHub üzerinden katkı verebilirsin.',
+  'ip-daily': 'Bu ağ için günlük anonim bildirim sınırına ulaşıldı. Katkını doğrudan GitHub hesabınla Issue açarak paylaşabilirsin.',
+  'global-burst': 'Anonim bildirim servisi şu an yoğun. Katkını doğrudan GitHub üzerinden paylaşabilirsin.',
+  'global-daily': 'Anonim bildirim servisi bugünkü güvenlik sınırına ulaştı. Kalan katkıları doğrudan GitHub üzerinden gönderebilirsin.',
+  'duplicate': 'Aynı içerikli bildirim kısa süre önce zaten gönderildi. Ek detayın varsa GitHub üzerinden paylaşabilirsin.',
+}
 
 interface GithubIssueResponse {
   number?: unknown
@@ -56,14 +68,22 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const ip = extractClientIp(getHeaders(event))
-  const rateLimit = reportRateLimiter.check(ip)
+  const headers = getHeaders(event)
+  const ip = extractClientIp(headers)
+  const deviceKey = extractDeviceFingerprint(headers, parsed.data.deviceFingerprint, ip)
+  const contentHash = hashReportContent(parsed.data)
+  const rateLimit = reportAbuseGuard.check({ ip, deviceKey, contentHash })
   if (!rateLimit.allowed) {
     setResponseHeader(event, 'Retry-After', rateLimit.retryAfterSeconds)
+    const reason: AbuseRejectReason = rateLimit.reason ?? 'ip-burst'
     throw createError({
       statusCode: 429,
       statusMessage: 'Too Many Requests',
-      message: 'Çok fazla bildirim gönderdin. Lütfen birkaç dakika sonra tekrar dene.',
+      message: ABUSE_REJECT_MESSAGES[reason],
+      data: {
+        reason,
+        retryAfterSeconds: rateLimit.retryAfterSeconds,
+      },
     })
   }
 
@@ -129,5 +149,6 @@ export default defineEventHandler(async (event) => {
     ok: true,
     issueNumber: data.number,
     issueUrl: data.html_url,
+    remainingDaily: rateLimit.remainingDeviceDaily,
   }
 })

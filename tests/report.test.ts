@@ -4,8 +4,11 @@ import { reportSchema, type ReportInput } from '../shared/schemas/report'
 import {
   buildGithubIssuePayload,
   createRateLimiter,
+  createReportAbuseGuard,
   extractClientIp,
-  reportRateLimiter,
+  extractDeviceFingerprint,
+  hashReportContent,
+  reportAbuseGuard,
 } from '../server/utils/github'
 
 const EMOJI_PATTERN = /\p{Extended_Pictographic}/u
@@ -136,22 +139,97 @@ describe('createRateLimiter', () => {
   it('enforces maxRequests within sliding window and recovers after expiry', () => {
     const limiter = createRateLimiter({ windowMs: 60_000, maxRequests: 3 })
 
-    expect(limiter.check('1.2.3.4', 1_000)).toEqual({ allowed: true, retryAfterSeconds: 0 })
-    expect(limiter.check('1.2.3.4', 10_000)).toEqual({ allowed: true, retryAfterSeconds: 0 })
-    expect(limiter.check('1.2.3.4', 20_000)).toEqual({ allowed: true, retryAfterSeconds: 0 })
+    expect(limiter.check('1.2.3.4', 1_000)).toEqual({ allowed: true, retryAfterSeconds: 0, remaining: 2 })
+    expect(limiter.check('1.2.3.4', 10_000)).toEqual({ allowed: true, retryAfterSeconds: 0, remaining: 1 })
+    expect(limiter.check('1.2.3.4', 20_000)).toEqual({ allowed: true, retryAfterSeconds: 0, remaining: 0 })
 
     const blocked = limiter.check('1.2.3.4', 30_000)
     expect(blocked.allowed).toBe(false)
     expect(blocked.retryAfterSeconds).toBe(31)
+    expect(blocked.remaining).toBe(0)
 
     // Other IP remains unaffected
-    expect(limiter.check('5.6.7.8', 30_000)).toEqual({ allowed: true, retryAfterSeconds: 0 })
+    expect(limiter.check('5.6.7.8', 30_000)).toEqual({ allowed: true, retryAfterSeconds: 0, remaining: 2 })
 
     // Oldest timestamp (1_000) expires at 61_000
-    expect(limiter.check('1.2.3.4', 61_000)).toEqual({ allowed: true, retryAfterSeconds: 0 })
+    expect(limiter.check('1.2.3.4', 61_000)).toEqual({ allowed: true, retryAfterSeconds: 0, remaining: 0 })
 
     limiter.reset()
-    expect(limiter.check('1.2.3.4', 61_000)).toEqual({ allowed: true, retryAfterSeconds: 0 })
+    expect(limiter.check('1.2.3.4', 61_000)).toEqual({ allowed: true, retryAfterSeconds: 0, remaining: 2 })
+  })
+})
+
+describe('createReportAbuseGuard', () => {
+  it('blocks the same device fingerprint after 3 daily reports even across different IPs', () => {
+    const guard = createReportAbuseGuard()
+    const fp = 'fp:abcdef1234567890abcdef1234567890'
+
+    expect(guard.check({ ip: '1.1.1.1', deviceKey: fp, contentHash: 'c1', now: 1_000 })).toEqual({
+      allowed: true,
+      retryAfterSeconds: 0,
+      remainingDeviceDaily: 2,
+    })
+    expect(guard.check({ ip: '2.2.2.2', deviceKey: fp, contentHash: 'c2', now: 2_000 })).toEqual({
+      allowed: true,
+      retryAfterSeconds: 0,
+      remainingDeviceDaily: 1,
+    })
+    expect(guard.check({ ip: '3.3.3.3', deviceKey: fp, contentHash: 'c3', now: 3_000 })).toEqual({
+      allowed: true,
+      retryAfterSeconds: 0,
+      remainingDeviceDaily: 0,
+    })
+
+    const blocked = guard.check({ ip: '4.4.4.4', deviceKey: fp, contentHash: 'c4', now: 4_000 })
+    expect(blocked.allowed).toBe(false)
+    expect(blocked.reason).toBe('device-daily')
+    expect(blocked.remainingDeviceDaily).toBe(0)
+  })
+
+  it('blocks identical duplicate content within cooldown window without consuming another device slot', () => {
+    const guard = createReportAbuseGuard()
+    expect(guard.check({ ip: '1.1.1.1', deviceKey: 'fp:1111111111111111', contentHash: 'same', now: 1_000 }).allowed).toBe(true)
+
+    const dup = guard.check({ ip: '9.9.9.9', deviceKey: 'fp:2222222222222222', contentHash: 'same', now: 2_000 })
+    expect(dup.allowed).toBe(false)
+    expect(dup.reason).toBe('duplicate')
+    expect(dup.remainingDeviceDaily).toBe(3)
+  })
+
+  it('enforces IP burst limit even when attacker spoofs different fingerprints from one IP', () => {
+    const guard = createReportAbuseGuard({ ipBurstMax: 2, globalBurstMax: 10 })
+    expect(guard.check({ ip: '8.8.8.8', deviceKey: 'fp:aaaaaaaaaaaaaaaa', contentHash: 'h1', now: 1_000 }).allowed).toBe(true)
+    expect(guard.check({ ip: '8.8.8.8', deviceKey: 'fp:bbbbbbbbbbbbbbbb', contentHash: 'h2', now: 2_000 }).allowed).toBe(true)
+
+    const blocked = guard.check({ ip: '8.8.8.8', deviceKey: 'fp:cccccccccccccccc', contentHash: 'h3', now: 3_000 })
+    expect(blocked.allowed).toBe(false)
+    expect(blocked.reason).toBe('ip-burst')
+  })
+
+  it('enforces global daily cap to protect maintainer GitHub account against distributed abuse', () => {
+    const guard = createReportAbuseGuard({ globalBurstMax: 10, globalDailyMax: 2 })
+    expect(guard.check({ ip: '1.0.0.1', deviceKey: 'fp:aaaaaaaaaaaaaaaa', contentHash: 'g1', now: 1_000 }).allowed).toBe(true)
+    expect(guard.check({ ip: '1.0.0.2', deviceKey: 'fp:bbbbbbbbbbbbbbbb', contentHash: 'g2', now: 2_000 }).allowed).toBe(true)
+
+    const blocked = guard.check({ ip: '1.0.0.3', deviceKey: 'fp:cccccccccccccccc', contentHash: 'g3', now: 3_000 })
+    expect(blocked.allowed).toBe(false)
+    expect(blocked.reason).toBe('global-daily')
+  })
+})
+
+describe('extractDeviceFingerprint & hashReportContent', () => {
+  it('uses normalized client fingerprint when valid and falls back to server header hash otherwise', () => {
+    expect(extractDeviceFingerprint({}, 'ABCDEF1234567890', '1.2.3.4')).toBe('fp:abcdef1234567890')
+    const srv1 = extractDeviceFingerprint({ 'user-agent': 'Mozilla/5.0', 'accept-language': 'tr-TR' }, undefined, '1.2.3.4')
+    const srv2 = extractDeviceFingerprint({ 'user-agent': 'Mozilla/5.0', 'accept-language': 'tr-TR' }, 'invalid!', '1.2.3.4')
+    expect(srv1).toMatch(/^srv:[a-f0-9]{32}$/)
+    expect(srv1).toBe(srv2)
+  })
+
+  it('normalizes whitespace and casing for duplicate detection', () => {
+    const h1 = hashReportContent({ type: 'broken-link', topic: 'OBS  Linki', description: 'Sayfa   Acilmiyor  12345' })
+    const h2 = hashReportContent({ type: 'broken-link', topic: 'obs linki', description: 'sayfa acilmiyor 12345' })
+    expect(h1).toBe(h2)
   })
 })
 
@@ -220,7 +298,7 @@ describe('POST /api/report handler', () => {
   })
 
   beforeEach(() => {
-    reportRateLimiter.reset()
+    reportAbuseGuard.reset()
     mockHeaders = { 'cf-connecting-ip': '198.51.100.9' }
     mockResponseHeaders = {}
     mockConfig = {
@@ -232,6 +310,7 @@ describe('POST /api/report handler', () => {
       topic: 'OBS Sifre Sifirlama',
       description: 'Sifre sifirlama ekrani guncellenmis, yeni adimlar eklenmeli.',
       contact: '',
+      deviceFingerprint: 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
     }
   })
 
@@ -241,7 +320,7 @@ describe('POST /api/report handler', () => {
 
   afterAll(() => {
     globalThis.fetch = originalFetch
-    reportRateLimiter.reset()
+    reportAbuseGuard.reset()
     for (const key of nitroGlobals) {
       const desc = globalBackup.get(key)
       if (desc) {
@@ -318,6 +397,7 @@ describe('POST /api/report handler', () => {
       ok: true,
       issueNumber: 42,
       issueUrl: 'https://github.com/Squezilia/gazirehber/issues/42',
+      remainingDaily: 2,
     })
     expect(capturedUrl).toBe('https://api.github.com/repos/Squezilia/gazirehber/issues')
     expect(capturedHeaders.Authorization).toBe('Bearer ghp_test_secret_token')
@@ -348,7 +428,7 @@ describe('POST /api/report handler', () => {
     }
   })
 
-  it('enforces rate limit with 429 and Retry-After header', async () => {
+  it('enforces 3/day device fingerprint limit with 429, Retry-After, and GitHub guidance', async () => {
     globalThis.fetch = (async () => {
       return new Response(
         JSON.stringify({ number: 1, html_url: 'https://github.com/Squezilia/gazirehber/issues/1' }),
@@ -356,12 +436,28 @@ describe('POST /api/report handler', () => {
       )
     }) as typeof fetch
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
+      mockHeaders = { 'cf-connecting-ip': `198.51.100.${i + 1}` }
+      mockBody = {
+        type: 'error-report',
+        topic: `Benzersiz Konu ${i}`,
+        description: `Bu ${i} numarali test bildirimi en az on bes karakterlidir.`,
+        deviceFingerprint: 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
+      }
       await handler({})
+    }
+
+    mockHeaders = { 'cf-connecting-ip': '198.51.100.99' }
+    mockBody = {
+      type: 'error-report',
+      topic: 'Dorduncu Bildirim',
+      description: 'Dorduncu bildirim ayni cihazdan farkli IP ile engellenmelidir.',
+      deviceFingerprint: 'a1b2c3d4e5f60718293a4b5c6d7e8f90',
     }
 
     await expect(handler({})).rejects.toMatchObject({
       statusCode: 429,
+      data: { reason: 'device-daily' },
     })
     expect(Number(mockResponseHeaders['Retry-After'])).toBeGreaterThan(0)
   })

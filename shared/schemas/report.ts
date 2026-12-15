@@ -33,6 +33,11 @@ export const reportSchema = z.object({
     .string()
     .max(0, 'Bildirim doğrulaması başarısız oldu. Lütfen sayfayı yenileyip tekrar deneyin.')
     .optional(),
+  deviceFingerprint: z
+    .string()
+    .trim()
+    .regex(/^[a-f0-9]{16,128}$/i, 'Geçersiz cihaz imzası.')
+    .optional(),
 })
 
 export type ReportInput = z.infer<typeof reportSchema>
