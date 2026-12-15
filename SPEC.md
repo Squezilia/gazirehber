@@ -16,6 +16,7 @@ Gazi Üniversitesi öğrencilerinin (özellikle yeni başlayanların) akademik b
 | **İçerik Motoru** | `@nuxt/content` **v3** | **KRİTİK:** Kesinlikle v3 syntax (`content.config.ts`, `queryCollection`) kullanılacak. Eski v2 (`queryContent`) yasak. |
 | **Stil & UI** | Tailwind CSS + `shadcn-vue` | Figma Auto Layout tasarımına birebir uyumlu, mobil öncelikli (mobile-first). |
 | **PWA** | `@vite-pwa/nuxt` | Offline temel önbellekleme ve telefona kurulum (Add to Home Screen). |
+| **SEO** | `@nuxtjs/robots` + `@nuxtjs/sitemap` | Dinamik `/robots.txt`, `/sitemap.xml` ve `X-Robots-Tag` / robots meta yönetimi (`@nuxt/content` öncesinde yüklenir). |
 | **Runtime** | Bun (veya Node 20+) | Sunucuda `bun run build` ve PM2 ile `bun .output/server/index.mjs`. |
 | **Hosting & Ağ** | Vulut VDS (Ubuntu) + Cloudflare Tunnel (`cloudflared`) | Okul internetinde engellenmemesi için Cloudflare Proxy/Tunnel üzerinden HTTPS. |
 
@@ -61,6 +62,7 @@ Gazi Üniversitesi öğrencilerinin (özellikle yeni başlayanların) akademik b
 ├── public/                     # Statik dosyalar (PWA ikonları, humans.txt, .well-known/security.txt)
 ├── server/
 │   ├── api/
+│   │   ├── __sitemap__/        # @nuxtjs/sitemap dinamik URL kaynağı (/api/__sitemap__/urls)
 │   │   ├── content/            # Salt-okunur sunucu-içi @nuxt/content/server JSON uçları (istemcide sqlite3.wasm yüklenmez)
 │   │   │   ├── rehber/         # GET /api/content/rehber ve /api/content/rehber/[...slug]
 │   │   │   ├── topluluklar/    # GET /api/content/topluluklar ve /api/content/topluluklar/[slug]
@@ -227,6 +229,9 @@ Gazi Üniversitesi web sayfalarından veri toplayan veya topluluk katkısı haz�
 * Proje özeti, en başta ajanlar için `Accept: text/plain` kullanım yönergesi, tüm rehberlerin başlıkları, kısa açıklamaları ve tam URL'lerini (bağlantılar/uygulamalar/topluluklar sayılarıyla birlikte) standart `llms.txt` formatında dinamik olarak listeler.
 * `server/middleware/text-plain.ts` ile herhangi bir rehber veya dizin rotasına (`/`, `/rehber`, `/rehber/<slug>`, `/topluluklar`, `/topluluklar/<slug>`, `/baglantilar`, `/uygulamalar`, `/katki`) `Accept: text/plain` başlığıyla GET/HEAD isteği atıldığında `Vary: Accept` ve `Content-Type: text/plain; charset=utf-8` ile temiz düz metin / Markdown dönülür.
 * Güvenlik ve şeffaflık standartları için `public/.well-known/security.txt` (RFC 9116), `SECURITY.md` ve `public/humans.txt` dosyaları sunulur.
+* Arama motoru tarama ve indeksleme yönetimi için `@nuxtjs/robots` ve `@nuxtjs/sitemap` (`nuxt.config.ts` içinde `@nuxt/content` öncesinde) kullanılır:
+  * `/robots.txt` dinamik olarak üretilir; `/api/report` ve `/api/__sitemap__/` yolları engellenir, `/api/content/*` ve `/llms.txt` erişime açık bırakılır, `botDetection: false` ile gereksiz istemci yükü engellenir ve `Sitemap: https://gazirehber.wiki/sitemap.xml` otomatik eklenir.
+  * `/sitemap.xml` statik sayfaların yanında `server/api/__sitemap__/urls.ts` üzerinden tüm `/rehber/<slug>` ve `/topluluklar/<slug>` dinamik rotalarını (`updatedAt` / `verifiedAt` geçerliyse `lastmod` ile) içerir; `/api/**` yolları hariç tutulur.
 
 ### 5.8. PWA Desteği, Tema Seçimi & Boş Durum (Empty State) Standardı
 * `@vite-pwa/nuxt` ile `manifest.webmanifest` (uygulama adı, tema rengi, 192x192 ve 512x512 ikonlar) tanımlanır; `registerType: 'autoUpdate'` ile otomatik güncellenir ve `generateSW.runtimeCaching` (`StaleWhileRevalidate`, `/^\/api\/content\//`) ile içerik JSON yanıtları çevrimdışı kullanım için önbelleklenir.
@@ -240,6 +245,7 @@ Gazi Üniversitesi web sayfalarından veri toplayan veya topluluk katkısı haz�
 ## 6. Ortam Değişkenleri (`.env.example`)
 
 ```env
+NUXT_SITE_URL=https://gazirehber.wiki
 NUXT_PUBLIC_SITE_URL=https://gazirehber.wiki
 NUXT_PUBLIC_GITHUB_REPO=Squezilia/gazirehber
 NUXT_GITHUB_TOKEN=github_pat_xxxxxxxxxxxxx

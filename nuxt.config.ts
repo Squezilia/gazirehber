@@ -4,7 +4,20 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['shadcn-nuxt', '@nuxt/content', '@vite-pwa/nuxt'],
+  modules: ['shadcn-nuxt', '@nuxtjs/robots', '@nuxtjs/sitemap', '@nuxt/content', '@vite-pwa/nuxt'],
+  site: {
+    url: 'https://gazirehber.wiki',
+    name: 'Gazi Rehber',
+  },
+  robots: {
+    botDetection: false,
+    credits: false,
+    disallow: ['/api/report', '/api/__sitemap__/'],
+  },
+  sitemap: {
+    sources: ['/api/__sitemap__/urls'],
+    exclude: ['/api/**'],
+  },
   css: ['~/assets/css/tailwind.css'],
   vite: {
     plugins: [
