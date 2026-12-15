@@ -57,9 +57,10 @@ watch(
   },
 )
 
-const { data: rawApps } = await useAsyncData('uygulamalar', () =>
-  queryCollection('uygulamalar').all(),
-)
+const { data: rawApps } = await useFetch<UygulamalarCollectionItem[]>('/api/content/uygulamalar', {
+  key: 'uygulamalar',
+  getCachedData: getCachedPayload,
+})
 
 const apps = computed<UygulamalarCollectionItem[]>(() => {
   const list = rawApps.value ?? []

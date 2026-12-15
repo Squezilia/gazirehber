@@ -61,6 +61,12 @@ Gazi Üniversitesi öğrencilerinin (özellikle yeni başlayanların) akademik b
 ├── public/                     # Statik dosyalar (PWA ikonları, humans.txt, .well-known/security.txt)
 ├── server/
 │   ├── api/
+│   │   ├── content/            # Salt-okunur sunucu-içi @nuxt/content/server JSON uçları (istemcide sqlite3.wasm yüklenmez)
+│   │   │   ├── rehber/         # GET /api/content/rehber ve /api/content/rehber/[...slug]
+│   │   │   ├── topluluklar/    # GET /api/content/topluluklar ve /api/content/topluluklar/[slug]
+│   │   │   ├── baglantilar.get.ts
+│   │   │   ├── uygulamalar.get.ts
+│   │   │   └── search.get.ts
 │   │   └── report.post.ts      # Hata bildir / bilgi öner -> GitHub Issue açar
 │   ├── middleware/
 │   │   └── text-plain.ts       # Accept: text/plain içerik müzakeresi (AI ajanları için düz metin)
@@ -181,26 +187,27 @@ Gazi Üniversitesi web sayfalarından veri toplayan veya topluluk katkısı haz�
 ## 5. Temel Özellikler (MVP — Öncelik Sırasına Göre)
 
 ### 5.1. Ana Sayfa: Akıllı Arama & Hızlı Erişim Kartları (`/`)
-* **Akıllı Arama:** `@nuxt/content` v3'ün `queryCollectionSearchSections('rehber')` fonksiyonu (isteğe bağlı `fuse.js` ile fuzzy search) kullanılarak tüm rehber başlıkları ve içerikleri anlık aranabilmelidir. Klavye kısayolu (`Cmd/Ctrl + K`) desteklenmelidir.
+* **Akıllı Arama:** Sunucu tarafında `@nuxt/content/server` üzerinden `queryCollectionSearchSections(event, 'rehber', { extraFields: ['category'] })` çıktısını dönen `GET /api/content/search` endpoint'i (`fuse.js` ile Türkçe normalizasyonlu fuzzy search) kullanılarak tüm rehber başlıkları ve içerikleri anlık aranabilmelidir. Klavye kısayolu (`Cmd/Ctrl + K`) desteklenmelidir.
+* **Sıfır İstemci WASM Kuralı:** Tüm `@nuxt/content` v3 sorguları yalnızca sunucu tarafında (`@nuxt/content/server`, `server/api/content/*`, `llms.txt.ts`, `text-plain.ts`) çalışır; istemci bundle'ına `@sqlite.org/sqlite-wasm` (~1.08 MB) dahil edilmez.
 * **Hızlı Erişim Kartları:** Öğrencilerin en sık aradığı 4-6 kritik konu (örn. OBS/BYS, Dilekçe & Mazeret, Kampüs Ulaşım, Topluluklar) tek tıkla erişilebilir kartlar halinde sunulmalıdır.
 
 ### 5.2. Rehber Sayfaları (`/rehber` ve `/rehber/[...slug]`)
-* Kategori filtreleme (`yeni-baslayanlar`, `burokrasi`, `kampus`, `akademik`).
+* Kategori filtreleme (`yeni-baslayanlar`, `burokrasi`, `kampus`, `akademik`); liste verisi `GET /api/content/rehber` (yalnızca metadata, `body` hariç), detay verisi `GET /api/content/rehber/<slug>` üzerinden çekilir.
 * Detay sayfasında `<ContentRenderer :value="page" />` ile temiz tipografi (`@tailwindcss/typography` / `prose`), sağda/üstte İçindekiler (TOC) ve varsa "Resmi Kaynağa Git" (`officialUrl`) butonu.
 * Her rehberin altında "Bu sayfayı GitHub'da düzenle" (doğrudan repo'daki ilgili `.md` dosyasına link) ve "Hata Bildir" butonu yer almalıdır.
 
 ### 5.3. Topluluklar Dizini & Detay Sayfası (`/topluluklar` ve `/topluluklar/[slug]`)
-* `queryCollection('topluluklar').all()` ile veriler çekilir.
+* Veriler sunucu tarafı `queryCollection(event, 'topluluklar')` üzerine kurulu `GET /api/content/topluluklar` ve `GET /api/content/topluluklar/<slug>` uçlarından çekilir.
 * Dizin (`/topluluklar`): Arama çubuğu + kategori filtresi + "Sadece Aktif Topluluklar" toggle'ı; kartlarda topluluk adı, kısa açıklama, aktiflik rozeti, sosyal medya linkleri ve detay sayfasına geçiş.
 * Detay (`/topluluklar/[slug]`): Breadcrumb (`Topluluklar / Kategori / Ad`), monogram/başlık, uzun açıklama (`about`), ilgi etiketleri (`tags`), yaklaşan/son etkinlikler (`events`), sağ kolonda iletişim/katılım kanalları (`links`), toplantı zamanı/kampüs/doğrulama tarihi ve `/katki?topic=<slug>` bağlantılı "Bilgi Eski mi? Güncelleme Öner" aksiyonu. Opsiyonel alanlar boşsa ilgili bölüm gizlenir.
 
 ### 5.4. Merkezi Hizmet Geçidi — Bağlantılar (`/baglantilar`)
-* `queryCollection('baglantilar').all()` ile Gazi Üniversitesi'nin dağınık resmi portalları tek geçitte toplanır.
+* Sunucu tarafı `queryCollection(event, 'baglantilar').all()` üzerine kurulu `GET /api/content/baglantilar` ile Gazi Üniversitesi'nin dağınık resmi portalları tek geçitte toplanır.
 * Kategori sekmeleri: `Tümü`, `Akademik Sistemler` (`akademik`), `Kampüs & Yaşam` (`kampus`), `Fakülte Duyuruları` (`fakulte`), `Bürokrasi & Destek` (`burokrasi`).
 * Kartlarda başlık, kısa açıklama, temiz alan adı/yol gösterimi ve dış bağlantı aksiyonu; üstte `/katki?type=broken-link` adresine yönlenen "Kırık Link / Yeni Bağlantı Öner" butonu.
 
 ### 5.5. Uygulamalar, Öğrenci Araçları & Fikir Vitrini (`/uygulamalar`)
-* `queryCollection('uygulamalar').all()` ile öğrenci yapımı açık kaynak araçlar, resmi üniversite uygulamaları ve geliştirme/fikir aşamasındaki Gazi projeleri sergilenir.
+* Sunucu tarafı `queryCollection(event, 'uygulamalar').all()` üzerine kurulu `GET /api/content/uygulamalar` ile öğrenci yapımı açık kaynak araçlar, resmi üniversite uygulamaları ve geliştirme/fikir aşamasındaki Gazi projeleri sergilenir.
 * Filtre sekmeleri: `Tümü`, `Öğrenci Yapımı · Açık Kaynak`, `Resmi Uygulamalar`, `Web Araçları`, `Mobil & Botlar`.
 * Durum rozetleri: `aktif`, `gelistiriliyor`, `fikir` (yeni öğrenci fikirlerinin duyurulup katkıcı bulması için mini kuluçka vitrini). Üstte `/katki?type=app-suggestion` bağlantılı "Uygulamanı / Fikrini Gönder" butonu.
 * **Mimari Kural:** Auth, veritabanı veya ayrı backend gerektiren öğrenci projeleri Gazi Rehber'in içine gömülmez; kendi repolarında geliştirilip bu sayfadan vitrinlenir. Yalnızca backend gerektirmeyen saf istemci-içi küçük hesaplayıcılar ileride opsiyonel olarak eklenebilir.
@@ -222,7 +229,7 @@ Gazi Üniversitesi web sayfalarından veri toplayan veya topluluk katkısı haz�
 * Güvenlik ve şeffaflık standartları için `public/.well-known/security.txt` (RFC 9116), `SECURITY.md` ve `public/humans.txt` dosyaları sunulur.
 
 ### 5.8. PWA Desteği, Tema Seçimi & Boş Durum (Empty State) Standardı
-* `@vite-pwa/nuxt` ile `manifest.webmanifest` (uygulama adı, tema rengi, 192x192 ve 512x512 ikonlar) tanımlanır; `registerType: 'autoUpdate'` ile otomatik güncellenir.
+* `@vite-pwa/nuxt` ile `manifest.webmanifest` (uygulama adı, tema rengi, 192x192 ve 512x512 ikonlar) tanımlanır; `registerType: 'autoUpdate'` ile otomatik güncellenir ve `generateSW.runtimeCaching` (`StaleWhileRevalidate`, `/^\/api\/content\//`) ile içerik JSON yanıtları çevrimdışı kullanım için önbelleklenir.
 * **Tema Seçimi (Light / Dark / System):** Footer içinde 3 seçenekli (`Açık`, `Koyu`, `Sistem`) tema değiştirici (`ColorModeSwitch.vue` + `useColorMode.ts`) yer alır; FOUC önleyici ön-yükleme betiği ile tarayıcı tercihine göre `.dark` sınıfı uygulanır.
 * **Birleşik Sayfa Şablonu:** Tüm dizin sayfaları (`/rehber`, `/topluluklar`, `/baglantilar`, `/uygulamalar`) ve `/katki` sayfası ortak tam-genişlik yumuşak geçişli başlık şablonunu kullanır; başlık üstü gereksiz rozet/chip kullanılmaz.
 * **Boş Durum Kuralı:** Tüm dizin sayfaları (`/rehber`, `/topluluklar`, `/baglantilar`, `/uygulamalar`), koleksiyon henüz 0 kayıt içerdiğinde veya filtre eşleşmesi olmadığında kırık/boş ekran yerine sade Türkçe boş durum mesajı, filtre sıfırlama (filtre aktifse) ve `/katki` aksiyon butonu gösterir.

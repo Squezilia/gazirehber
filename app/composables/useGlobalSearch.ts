@@ -1,6 +1,15 @@
 import type Fuse from 'fuse.js'
 import type { RehberCategory } from '~~/shared/constants/categories'
 
+interface RawSearchSection {
+  id: string
+  title: string
+  titles: string[]
+  level: number
+  content: string
+  category?: RehberCategory
+}
+
 export interface GlobalSearchItem {
   id: string
   title: string
@@ -61,9 +70,7 @@ export function useGlobalSearch() {
     loadPromise = (async () => {
       try {
         const [sections, fuseModule] = await Promise.all([
-          queryCollectionSearchSections('rehber', {
-            extraFields: ['category'],
-          }),
+          $fetch<RawSearchSection[]>('/api/content/search'),
           import('fuse.js'),
         ])
 

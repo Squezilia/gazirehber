@@ -6,7 +6,7 @@ import {
   IconSearchOff,
   IconX,
 } from '@tabler/icons-vue'
-import RehberCard from '~/components/rehber/RehberCard.vue'
+import RehberCard, { type RehberCardItem } from '~/components/rehber/RehberCard.vue'
 import { normalizeTurkish } from '~/composables/useGlobalSearch'
 import {
   REHBER_CATEGORIES,
@@ -62,11 +62,10 @@ function resetFilters() {
     selectCategory('all')
 }
 
-const { data: guides } = await useAsyncData('rehber-list', () =>
-  queryCollection('rehber')
-    .select('path', 'title', 'description', 'category', 'tags', 'updatedAt')
-    .all(),
-)
+const { data: guides } = await useFetch<RehberCardItem[]>('/api/content/rehber', {
+  key: 'rehber-list',
+  getCachedData: getCachedPayload,
+})
 
 const allGuides = computed(() => guides.value ?? [])
 

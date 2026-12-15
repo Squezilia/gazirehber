@@ -192,10 +192,7 @@ export function normalizeBaseUrl(siteUrl?: string): string {
   return trimmed.replace(/\/+$/, '')
 }
 
-export function extractClubSlug(item: Pick<PlainTextClub, 'stem' | 'id'>): string {
-  const raw = item.stem || item.id || ''
-  return raw.replace(/^topluluklar\//, '').replace(/\.ya?ml$/i, '').split('/').pop() || raw
-}
+import { extractClubSlug } from './content'
 
 function renderInlineNodes(nodes: MinimarkNode[]): string {
   return nodes.map(node => renderInlineNode(node)).join('')

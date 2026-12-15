@@ -14,8 +14,9 @@ import {
   IconSearch,
   IconUsers,
 } from '@tabler/icons-vue'
+import type { BaglantilarCollectionItem } from '@nuxt/content'
 import type { Component } from 'vue'
-import RehberCard from '~/components/rehber/RehberCard.vue'
+import RehberCard, { type RehberCardItem } from '~/components/rehber/RehberCard.vue'
 
 const runtimeConfig = useRuntimeConfig()
 const { open: openSearch } = useGlobalSearch()
@@ -98,19 +99,23 @@ const QUICK_ACCESS_CARDS: QuickAccessCard[] = [
   },
 ]
 
-const { data: recentGuides } = await useAsyncData('home-guides', () =>
-  queryCollection('rehber')
-    .select('path', 'title', 'description', 'category', 'tags', 'updatedAt')
-    .limit(6)
-    .all(),
-)
+const { data: allGuides } = await useFetch<RehberCardItem[]>('/api/content/rehber', {
+  key: 'rehber-list',
+  getCachedData: getCachedPayload,
+})
 
-const { data: featuredLinks } = await useAsyncData('home-featured-links', () =>
-  queryCollection('baglantilar')
-    .where('featured', '=', true)
-    .order('order', 'ASC')
-    .limit(3)
-    .all(),
+const recentGuides = computed(() => (allGuides.value ?? []).slice(0, 6))
+
+const { data: allLinks } = await useFetch<BaglantilarCollectionItem[]>('/api/content/baglantilar', {
+  key: 'baglantilar',
+  getCachedData: getCachedPayload,
+})
+
+const featuredLinks = computed(() =>
+  [...(allLinks.value ?? [])]
+    .filter(link => link.featured)
+    .sort((a, b) => (a.order ?? 999) - (b.order ?? 999))
+    .slice(0, 3),
 )
 
 function extractDomain(url: string): string {

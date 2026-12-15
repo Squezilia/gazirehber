@@ -27,20 +27,15 @@ const slug = computed(() => {
   return Array.isArray(param) ? (param[0] ?? '') : (param ?? '')
 })
 
-function getClubSlug(item: Pick<TopluluklarCollectionItem, 'stem' | 'id'>): string {
-  const raw = item.stem || item.id || ''
-  return raw.replace(/^topluluklar\//, '').replace(/\.ya?ml$/i, '').split('/').pop() || raw
-}
-
-const { data: clubs } = await useAsyncData('topluluklar', () =>
-  queryCollection('topluluklar').all(),
+const { data: club, status, error } = await useFetch<TopluluklarCollectionItem>(
+  () => `/api/content/topluluklar/${encodeURIComponent(slug.value)}`,
+  {
+    key: () => `topluluk:${slug.value}`,
+    getCachedData: getCachedPayload,
+  },
 )
 
-const club = computed(() =>
-  (clubs.value ?? []).find(item => getClubSlug(item) === slug.value),
-)
-
-if (!club.value) {
+if (error.value || !club.value) {
   throw createError({
     statusCode: 404,
     statusMessage: 'Not Found',
@@ -49,8 +44,8 @@ if (!club.value) {
   })
 }
 
-watch(club, (nextClub) => {
-  if (!nextClub) {
+watch([club, status, error], ([nextClub, nextStatus, nextError]) => {
+  if (nextError || (nextStatus === 'success' && !nextClub)) {
     showError(createError({
       statusCode: 404,
       statusMessage: 'Not Found',

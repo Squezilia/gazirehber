@@ -1,7 +1,7 @@
 import { queryCollection } from '@nuxt/content/server'
+import { extractClubSlug } from '../utils/content'
 import { formatLlmsTxt } from '../utils/github'
 import {
-  extractClubSlug,
   formatAppsPlainText,
   formatClubDetailPlainText,
   formatClubsIndexPlainText,

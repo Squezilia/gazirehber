@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import type { RehberCollectionItem } from '@nuxt/content'
 import {
   IconCalendar,
   IconChevronRight,
   IconExternalLink,
   IconTag,
 } from '@tabler/icons-vue'
+import type { RehberCardItem } from '~/components/rehber/RehberCard.vue'
 import RehberFeedbackBar from '~/components/rehber/RehberFeedbackBar.vue'
 import RehberSidebar from '~/components/rehber/RehberSidebar.vue'
 import RehberToc, { type RehberTocLink } from '~/components/rehber/RehberToc.vue'
@@ -12,13 +14,17 @@ import { REHBER_CATEGORIES } from '~~/shared/constants/categories'
 
 const route = useRoute()
 const normalizedPath = computed(() => route.path.replace(/\/+$/, ''))
+const slugParam = computed(() => normalizedPath.value.replace(/^\/rehber\/?/, ''))
 
-const { data: page, status } = await useAsyncData(
-  () => `rehber-page:${normalizedPath.value}`,
-  () => queryCollection('rehber').path(normalizedPath.value).first(),
+const { data: page, status, error } = await useFetch<RehberCollectionItem>(
+  () => `/api/content/rehber/${slugParam.value}`,
+  {
+    key: () => `rehber-page:${normalizedPath.value}`,
+    getCachedData: getCachedPayload,
+  },
 )
 
-if (!page.value) {
+if (error.value || !page.value) {
   throw createError({
     statusCode: 404,
     statusMessage: 'Not Found',
@@ -27,8 +33,8 @@ if (!page.value) {
   })
 }
 
-watch([page, status], ([nextPage, nextStatus]) => {
-  if (nextStatus === 'success' && !nextPage) {
+watch([page, status, error], ([nextPage, nextStatus, nextError]) => {
+  if (nextError || (nextStatus === 'success' && !nextPage)) {
     showError(createError({
       statusCode: 404,
       statusMessage: 'Not Found',
@@ -38,11 +44,10 @@ watch([page, status], ([nextPage, nextStatus]) => {
   }
 })
 
-const { data: sidebarGuides } = await useAsyncData('rehber-sidebar-list', () =>
-  queryCollection('rehber')
-    .select('path', 'title', 'category')
-    .all(),
-)
+const { data: sidebarGuides } = await useFetch<RehberCardItem[]>('/api/content/rehber', {
+  key: 'rehber-list',
+  getCachedData: getCachedPayload,
+})
 
 const TURKISH_MONTHS = [
   'Ocak',

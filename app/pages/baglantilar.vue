@@ -20,9 +20,10 @@ useSeoMeta({
   ogDescription: 'Gazi Üniversitesi resmi portalları ve kampüs hizmetleri tek sayfada.',
 })
 
-const { data: rawLinks } = await useAsyncData('baglantilar', () =>
-  queryCollection('baglantilar').all(),
-)
+const { data: rawLinks } = await useFetch<BaglantilarCollectionItem[]>('/api/content/baglantilar', {
+  key: 'baglantilar',
+  getCachedData: getCachedPayload,
+})
 
 const CATEGORY_ORDER: BaglantiCategory[] = ['akademik', 'kampus', 'fakulte', 'burokrasi']
 

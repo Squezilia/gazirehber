@@ -13,9 +13,10 @@ useSeoMeta({
 
 const route = useRoute()
 
-const { data: rawClubs } = await useAsyncData('topluluklar', () =>
-  queryCollection('topluluklar').all(),
-)
+const { data: rawClubs } = await useFetch<TopluluklarCollectionItem[]>('/api/content/topluluklar', {
+  key: 'topluluklar',
+  getCachedData: getCachedPayload,
+})
 
 function getClubSlug(item: Pick<TopluluklarCollectionItem, 'stem' | 'id'>): string {
   const raw = item.stem || item.id || ''

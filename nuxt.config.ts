@@ -82,9 +82,30 @@ export default defineNuxtConfig({
       globStrict: false,
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       navigateFallbackDenylist: [/^\/api\//],
+      runtimeCaching: [
+        {
+          urlPattern: /^\/api\/content\//,
+          handler: 'StaleWhileRevalidate',
+          options: {
+            cacheName: 'gazirehber-content-api',
+            expiration: {
+              maxEntries: 64,
+              maxAgeSeconds: 60 * 60 * 24,
+            },
+            cacheableResponse: {
+              statuses: [0, 200],
+            },
+          },
+        },
+      ],
     },
     devOptions: {
       enabled: false,
+    },
+  },
+  nitro: {
+    prerender: {
+      routes: ['/api/content/search'],
     },
   },
   runtimeConfig: {
