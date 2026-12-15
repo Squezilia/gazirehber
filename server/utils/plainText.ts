@@ -37,6 +37,7 @@ const SKIP_PATH_PREFIXES = [
 
 const SKIP_EXACT_PATHS = new Set([
   '/llms.txt',
+  '/llms-full.txt',
   '/robots.txt',
   '/humans.txt',
   '/manifest.webmanifest',
@@ -119,16 +120,19 @@ function parseQuality(params: string[]): number {
   return 1
 }
 
+export type NegotiatedTextType = 'text/markdown' | 'text/plain'
+
 /**
- * Returns true when an HTTP Accept header explicitly requests text/plain
- * with quality >= text/html (if text/html is also present).
+ * Resolves whether an HTTP Accept header explicitly prefers text/markdown or text/plain
+ * over text/html (with quality >= text/html when text/html is also present).
  * Never triggers on wildcard-only headers like "*\/*" or standard browser Accept headers.
  */
-export function prefersPlainText(acceptHeader: string | undefined): boolean {
+export function negotiateTextContentType(acceptHeader: string | undefined): NegotiatedTextType | null {
   if (!acceptHeader || !acceptHeader.trim()) {
-    return false
+    return null
   }
 
+  let markdownQ = -1
   let plainQ = -1
   let htmlQ = -1
 
@@ -140,7 +144,10 @@ export function prefersPlainText(acceptHeader: string | undefined): boolean {
     }
 
     const q = parseQuality(parts.slice(1))
-    if (mediaType === 'text/plain') {
+    if (mediaType === 'text/markdown') {
+      markdownQ = Math.max(markdownQ, q)
+    }
+    else if (mediaType === 'text/plain') {
       plainQ = Math.max(plainQ, q)
     }
     else if (mediaType === 'text/html' || mediaType === 'application/xhtml+xml') {
@@ -148,11 +155,55 @@ export function prefersPlainText(acceptHeader: string | undefined): boolean {
     }
   }
 
-  if (plainQ <= 0) {
-    return false
+  const bestTextQ = Math.max(markdownQ, plainQ)
+  if (bestTextQ <= 0) {
+    return null
   }
 
-  return htmlQ < 0 || plainQ >= htmlQ
+  if (htmlQ >= 0 && bestTextQ < htmlQ) {
+    return null
+  }
+
+  if (markdownQ > 0 && markdownQ >= plainQ) {
+    return 'text/markdown'
+  }
+
+  return 'text/plain'
+}
+
+/**
+ * Returns true when an HTTP Accept header explicitly requests text/markdown or text/plain
+ * with quality >= text/html (if text/html is also present).
+ */
+export function prefersPlainText(acceptHeader: string | undefined): boolean {
+  return negotiateTextContentType(acceptHeader) !== null
+}
+
+/**
+ * Maps a direct `.md` URL alias (e.g. `/rehber/obs-bys-rehberi.md`, `/topluluklar.md`, `/index.md`)
+ * to its underlying canonical route path. Returns null for non-`.md` paths or skipped prefixes.
+ */
+export function resolveMarkdownAliasPath(rawPathname: string): string | null {
+  const normalized = normalizePathname(rawPathname)
+
+  if (!normalized.toLowerCase().endsWith('.md') || normalized.length <= 3) {
+    return null
+  }
+
+  for (const prefix of SKIP_PATH_PREFIXES) {
+    if (normalized.startsWith(prefix)) {
+      return null
+    }
+  }
+
+  const withoutExt = normalized.slice(0, -3)
+  if (!withoutExt || withoutExt === '/' || withoutExt.endsWith('/')) {
+    return null
+  }
+
+  const target = withoutExt === '/index' ? '/' : withoutExt
+
+  return shouldNegotiatePath(target) ? target : null
 }
 
 /**
@@ -625,4 +676,202 @@ export function formatKatkiPlainText(siteUrl?: string, githubRepo?: string): str
     `- GitHub Issue Aç: https://github.com/${repo}/issues/new`,
     '',
   ].join('\n')
+}
+
+export interface LlmsFullParams {
+  siteUrl?: string
+  githubRepo?: string
+  guides: PlainTextGuide[]
+  clubs: PlainTextClub[]
+  links: PlainTextLink[]
+  apps: PlainTextApp[]
+}
+
+/**
+ * Renders the complete single-file Markdown dump for /llms-full.txt covering all four collections.
+ */
+export function formatLlmsFullTxt(params: LlmsFullParams): string {
+  const baseUrl = normalizeBaseUrl(params.siteUrl)
+  const repo = params.githubRepo?.trim() || DEFAULT_GITHUB_REPO
+  const guides = params.guides ?? []
+  const clubs = [...(params.clubs ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'tr'))
+  const links = [...(params.links ?? [])].sort((a, b) => {
+    const diff = (a.order ?? 999) - (b.order ?? 999)
+    return diff !== 0 ? diff : a.title.localeCompare(b.title, 'tr')
+  })
+  const apps = [...(params.apps ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'tr'))
+
+  const lines: string[] = [
+    '# Gazi Rehber — Tam İçerik Dökümü (llms-full.txt)',
+    '',
+    '> Gazi Üniversitesi öğrencileri için akademik bürokrasi, kampüs yaşamı, öğrenci toplulukları, merkezi üniversite bağlantıları ve açık kaynaklı öğrenci araçlarının tek dosyada tam Markdown dökümü.',
+    '',
+    `- Site: ${baseUrl}`,
+    `- Özet Dizin: ${baseUrl}/llms.txt`,
+    `- Kaynak Depo: https://github.com/${repo}`,
+    `- Kapsam: ${guides.length} rehber, ${clubs.length} topluluk, ${links.length} resmi bağlantı, ${apps.length} uygulama ve fikir`,
+    '',
+    '---',
+    '',
+    '## Rehberler',
+    '',
+  ]
+
+  if (guides.length === 0) {
+    lines.push('Henüz yayınlanmış rehber yazısı bulunmuyor.', '')
+  }
+  else {
+    const grouped = new Map<string, PlainTextGuide[]>()
+    for (const guide of guides) {
+      const list = grouped.get(guide.category) ?? []
+      list.push(guide)
+      grouped.set(guide.category, list)
+    }
+
+    const categories: string[] = [...REHBER_CATEGORY_ORDER]
+    for (const extra of grouped.keys()) {
+      if (!categories.includes(extra)) {
+        categories.push(extra)
+      }
+    }
+
+    for (const category of categories) {
+      const items = grouped.get(category)
+      if (!items || items.length === 0) {
+        continue
+      }
+
+      const categoryLabel = REHBER_CATEGORIES[category as RehberCategory]?.label ?? category
+      lines.push(`### ${categoryLabel}`, '')
+
+      const sorted = [...items].sort((a, b) => a.title.localeCompare(b.title, 'tr'))
+      for (const guide of sorted) {
+        const canonicalPath = normalizePathname(guide.path)
+        const url = `${baseUrl}${canonicalPath}`
+        lines.push(`#### ${guide.title.trim()}`, '')
+        lines.push(`> ${guide.description.trim()}`, '')
+        lines.push(`- URL: ${url}`)
+        lines.push(`- Markdown: ${url}.md`)
+        if (guide.officialUrl?.trim()) {
+          lines.push(`- Resmi Kaynak: ${guide.officialUrl.trim()}`)
+        }
+        if (guide.updatedAt?.trim()) {
+          lines.push(`- Son Güncelleme: ${guide.updatedAt.trim()}`)
+        }
+        if (guide.tags && guide.tags.length > 0) {
+          lines.push(`- Etiketler: ${guide.tags.join(', ')}`)
+        }
+
+        const bodyMarkdown = minimarkToMarkdown(guide.body)
+        if (bodyMarkdown) {
+          lines.push('', bodyMarkdown)
+        }
+        lines.push('')
+      }
+    }
+  }
+
+  lines.push('---', '', '## Öğrenci Toplulukları', '')
+  if (clubs.length === 0) {
+    lines.push('Henüz kayıtlı topluluk bulunmuyor.', '')
+  }
+  else {
+    for (const club of clubs) {
+      const slug = extractClubSlug(club)
+      const status = club.isActive === false ? 'Pasif' : 'Aktif'
+      lines.push(`### ${club.name}`, '')
+      lines.push(`> ${club.description}`, '')
+      lines.push(`- URL: ${baseUrl}/topluluklar/${slug}`)
+      lines.push(`- Markdown: ${baseUrl}/topluluklar/${slug}.md`)
+      lines.push(`- Kategori: ${club.category}`)
+      lines.push(`- Durum: ${status}`)
+      if (club.campus)
+        lines.push(`- Kampüs: ${club.campus}`)
+      if (club.meetingSchedule)
+        lines.push(`- Toplantı Zamanı: ${club.meetingSchedule}`)
+      if (club.memberCount)
+        lines.push(`- Üye Sayısı: ${club.memberCount}`)
+      if (club.verifiedTerm)
+        lines.push(`- Doğrulama Dönemi: ${club.verifiedTerm}`)
+      if (club.verifiedAt)
+        lines.push(`- Son Doğrulama: ${club.verifiedAt}`)
+      if (club.tags && club.tags.length > 0)
+        lines.push(`- İlgi Alanları: ${club.tags.join(', ')}`)
+      if (club.about?.trim()) {
+        lines.push('', club.about.trim())
+      }
+      if (club.events && club.events.length > 0) {
+        lines.push('', 'Etkinlikler:')
+        for (const ev of club.events) {
+          lines.push(`- ${ev.date} — ${ev.title} (${ev.location})${ev.status ? ` [${ev.status}]` : ''}`)
+        }
+      }
+      if (club.links) {
+        const entries = Object.entries(club.links).filter(([, v]) => Boolean(v))
+        if (entries.length > 0) {
+          lines.push('', 'Bağlantılar:')
+          for (const [key, value] of entries) {
+            lines.push(`- ${key}: ${value}`)
+          }
+        }
+      }
+      lines.push('')
+    }
+  }
+
+  lines.push('---', '', '## Resmi Bağlantılar', '')
+  if (links.length === 0) {
+    lines.push('Henüz kayıtlı bağlantı bulunmuyor.', '')
+  }
+  else {
+    for (const cat of BAGLANTI_CATEGORY_ORDER) {
+      const items = links.filter(l => l.category === cat)
+      if (items.length === 0)
+        continue
+      lines.push(`### ${BAGLANTI_CATEGORIES[cat].label}`, '')
+      for (const item of items) {
+        lines.push(`- [${item.title}](${item.url}): ${item.description}`)
+      }
+      lines.push('')
+    }
+  }
+
+  lines.push('---', '', '## Uygulamalar ve Öğrenci Araçları', '')
+  if (apps.length === 0) {
+    lines.push('Henüz kayıtlı uygulama bulunmuyor.', '')
+  }
+  else {
+    for (const app of apps) {
+      const statusLabel = UYGULAMA_STATUSES[app.status ?? 'aktif']?.label ?? (app.status ?? 'Aktif')
+      const sourceLabel = app.sourceType === 'official' ? 'Resmi' : 'Öğrenci Yapımı'
+      const platformText = (app.platforms ?? ['web'])
+        .map(p => PLATFORM_LABELS[p]?.label ?? p)
+        .join(', ')
+
+      lines.push(`### ${app.name}`, '')
+      lines.push(app.description)
+      lines.push(`- Geliştirici: ${app.developer}`)
+      lines.push(`- Tür / Durum: ${sourceLabel} · ${statusLabel}`)
+      lines.push(`- Platformlar: ${platformText}`)
+      if (app.url)
+        lines.push(`- Bağlantı: ${app.url}`)
+      if (app.repoUrl)
+        lines.push(`- Depo: ${app.repoUrl}`)
+      lines.push('')
+    }
+  }
+
+  lines.push(
+    '---',
+    '',
+    '## Katkı ve Hata Bildirimi',
+    '',
+    `- Web Formu: ${baseUrl}/katki`,
+    `- Markdown: ${baseUrl}/katki.md`,
+    `- API Ucu: POST ${baseUrl}/api/report (JSON: type, topic, description, contact?)`,
+    `- GitHub Deposu: https://github.com/${repo}`,
+    '',
+  )
+
+  return lines.join('\n')
 }

@@ -9,8 +9,9 @@ import {
   formatGuidesIndexPlainText,
   formatKatkiPlainText,
   formatLinksPlainText,
+  negotiateTextContentType,
   normalizePathname,
-  prefersPlainText,
+  resolveMarkdownAliasPath,
   shouldNegotiatePath,
   type PlainTextApp,
   type PlainTextClub,
@@ -25,30 +26,48 @@ export default defineEventHandler(async (event) => {
   }
 
   const reqUrl = getRequestURL(event)
-  const pathname = normalizePathname(reqUrl.pathname)
+  const rawPathname = normalizePathname(reqUrl.pathname)
+  const mdTargetPath = resolveMarkdownAliasPath(rawPathname)
 
-  if (!shouldNegotiatePath(pathname)) {
-    return
+  let pathname = rawPathname
+  let contentType: 'text/markdown' | 'text/plain'
+
+  if (mdTargetPath !== null) {
+    pathname = mdTargetPath
+    contentType = 'text/markdown'
   }
+  else {
+    if (!shouldNegotiatePath(rawPathname)) {
+      return
+    }
 
-  // Always signal content negotiation so CDNs (e.g. Cloudflare) separate HTML and text/plain caches
-  appendResponseHeader(event, 'Vary', 'Accept')
+    // Always signal content negotiation so CDNs (e.g. Cloudflare) separate HTML and text/markdown or text/plain caches
+    appendResponseHeader(event, 'Vary', 'Accept')
 
-  const acceptHeader = getHeader(event, 'accept')
-  if (!prefersPlainText(acceptHeader)) {
-    return
+    const acceptHeader = getHeader(event, 'accept')
+    const negotiated = negotiateTextContentType(acceptHeader)
+    if (!negotiated) {
+      return
+    }
+    contentType = negotiated
   }
 
   const config = useRuntimeConfig(event)
-  const siteUrl = typeof config.public.siteUrl === 'string' && config.public.siteUrl.trim()
+  const siteUrl = (typeof config.public.siteUrl === 'string' && config.public.siteUrl.trim()
     ? config.public.siteUrl.trim()
-    : 'https://gazirehber.wiki'
+    : 'https://gazirehber.wiki').replace(/\/+$/, '')
   const githubRepo = typeof config.public.githubRepo === 'string' && config.public.githubRepo.trim()
     ? config.public.githubRepo.trim()
     : 'Squezilia/gazirehber'
 
-  setResponseHeader(event, 'Content-Type', 'text/plain; charset=utf-8')
+  setResponseHeader(event, 'Content-Type', `${contentType}; charset=utf-8`)
   setResponseHeader(event, 'Cache-Control', 'public, max-age=300')
+
+  if (mdTargetPath !== null) {
+    // Prevent duplicate indexing of .md mirror endpoints while preserving canonical attribution
+    setResponseHeader(event, 'X-Robots-Tag', 'noindex, follow')
+    setResponseHeader(event, 'Link', `<${siteUrl}${pathname}>; rel="canonical"`)
+  }
 
   if (pathname === '/') {
     const [guides, clubs, links, apps] = await Promise.all([
@@ -79,6 +98,9 @@ export default defineEventHandler(async (event) => {
     const guide = await queryCollection(event, 'rehber').path(pathname).first()
     if (!guide) {
       setResponseStatus(event, 404, 'Not Found')
+      if (mdTargetPath !== null) {
+        setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
+      }
       return `404 Not Found\n\nAranan rehber bulunamadı: ${pathname}\nTüm rehberler için: ${siteUrl}/llms.txt\n`
     }
     return formatGuidePlainText(guide as unknown as PlainTextGuide, siteUrl)
@@ -95,6 +117,9 @@ export default defineEventHandler(async (event) => {
     const match = (clubs as unknown as PlainTextClub[]).find(c => extractClubSlug(c) === slug)
     if (!match) {
       setResponseStatus(event, 404, 'Not Found')
+      if (mdTargetPath !== null) {
+        setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
+      }
       return `404 Not Found\n\nAranan topluluk bulunamadı: ${pathname}\nTüm topluluklar için: ${siteUrl}/topluluklar\n`
     }
     return formatClubDetailPlainText(match, slug, siteUrl)
@@ -115,5 +140,8 @@ export default defineEventHandler(async (event) => {
   }
 
   setResponseStatus(event, 404, 'Not Found')
+  if (mdTargetPath !== null) {
+    setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
+  }
   return `404 Not Found\n\nSayfa bulunamadı: ${pathname}\nDizin için: ${siteUrl}/llms.txt\n`
 })

@@ -9,8 +9,11 @@ import {
   formatGuidesIndexPlainText,
   formatKatkiPlainText,
   formatLinksPlainText,
+  formatLlmsFullTxt,
   minimarkToMarkdown,
+  negotiateTextContentType,
   prefersPlainText,
+  resolveMarkdownAliasPath,
   shouldNegotiatePath,
   type PlainTextApp,
   type PlainTextClub,
@@ -21,23 +24,52 @@ import {
 const EMOJI_PATTERN = /\p{Extended_Pictographic}/u
 const ROOT = resolve(import.meta.dir, '..')
 
-describe('prefersPlainText (HTTP Accept negotiation)', () => {
-  it('returns true when client explicitly requests text/plain', () => {
+describe('prefersPlainText & negotiateTextContentType (HTTP Accept negotiation)', () => {
+  it('returns true / matching MIME when client explicitly requests text/markdown or text/plain', () => {
     expect(prefersPlainText('text/plain')).toBe(true)
     expect(prefersPlainText('text/plain; charset=utf-8')).toBe(true)
     expect(prefersPlainText('text/plain, */*;q=0.5')).toBe(true)
     expect(prefersPlainText('text/plain;q=1.0, text/html;q=0.8')).toBe(true)
     expect(prefersPlainText('text/plain;q=0.9, text/html;q=0.9')).toBe(true)
+
+    expect(negotiateTextContentType('text/markdown')).toBe('text/markdown')
+    expect(negotiateTextContentType('text/markdown; charset=utf-8')).toBe('text/markdown')
+    expect(negotiateTextContentType('text/markdown, text/plain;q=0.9, text/html;q=0.8')).toBe('text/markdown')
+    expect(negotiateTextContentType('text/markdown;q=0.9, text/plain;q=0.9')).toBe('text/markdown')
+    expect(negotiateTextContentType('text/plain;q=1.0, text/markdown;q=0.5')).toBe('text/plain')
+    expect(prefersPlainText('text/markdown')).toBe(true)
   })
 
-  it('returns false for browser Accept headers, wildcards, empty, or lower-q text/plain', () => {
+  it('returns false / null for browser Accept headers, wildcards, empty, or lower-q text types', () => {
     expect(prefersPlainText(undefined)).toBe(false)
     expect(prefersPlainText('')).toBe(false)
     expect(prefersPlainText('*/*')).toBe(false)
     expect(prefersPlainText('text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8')).toBe(false)
     expect(prefersPlainText('text/html;q=1.0, text/plain;q=0.5')).toBe(false)
+    expect(prefersPlainText('text/html;q=1.0, text/markdown;q=0.5')).toBe(false)
     expect(prefersPlainText('text/plain;q=0')).toBe(false)
+    expect(prefersPlainText('text/markdown;q=0')).toBe(false)
     expect(prefersPlainText('application/json')).toBe(false)
+    expect(negotiateTextContentType('text/html, */*;q=0.8')).toBeNull()
+  })
+})
+
+describe('resolveMarkdownAliasPath', () => {
+  it('maps direct .md URLs to canonical routes and rejects skipped or non-markdown paths', () => {
+    expect(resolveMarkdownAliasPath('/index.md')).toBe('/')
+    expect(resolveMarkdownAliasPath('/rehber.md')).toBe('/rehber')
+    expect(resolveMarkdownAliasPath('/rehber/obs-bys-rehberi.md')).toBe('/rehber/obs-bys-rehberi')
+    expect(resolveMarkdownAliasPath('/topluluklar/ieee-gazi.md')).toBe('/topluluklar/ieee-gazi')
+    expect(resolveMarkdownAliasPath('/baglantilar.md')).toBe('/baglantilar')
+    expect(resolveMarkdownAliasPath('/uygulamalar.md')).toBe('/uygulamalar')
+    expect(resolveMarkdownAliasPath('/katki.md')).toBe('/katki')
+
+    expect(resolveMarkdownAliasPath('/rehber/obs-bys-rehberi')).toBeNull()
+    expect(resolveMarkdownAliasPath('/api/content/rehber.md')).toBeNull()
+    expect(resolveMarkdownAliasPath('/_nuxt/chunk.md')).toBeNull()
+    expect(resolveMarkdownAliasPath('/.well-known/security.md')).toBeNull()
+    expect(resolveMarkdownAliasPath('/.md')).toBeNull()
+    expect(resolveMarkdownAliasPath('/foo.bar.md')).toBeNull()
   })
 })
 
@@ -54,6 +86,7 @@ describe('shouldNegotiatePath', () => {
     expect(shouldNegotiatePath('/@vite/client')).toBe(false)
     expect(shouldNegotiatePath('/.well-known/security.txt')).toBe(false)
     expect(shouldNegotiatePath('/llms.txt')).toBe(false)
+    expect(shouldNegotiatePath('/llms-full.txt')).toBe(false)
     expect(shouldNegotiatePath('/humans.txt')).toBe(false)
     expect(shouldNegotiatePath('/robots.txt')).toBe(false)
     expect(shouldNegotiatePath('/sw.js')).toBe(false)
@@ -139,6 +172,21 @@ describe('minimarkToMarkdown & plain-text formatters', () => {
     }
     expect(formatAppsPlainText([app])).toContain('## AGNO Hesaplayıcı')
     expect(formatKatkiPlainText('https://gazirehber.wiki', 'Squezilia/gazirehber')).toContain('POST https://gazirehber.wiki/api/report')
+
+    const fullOut = formatLlmsFullTxt({
+      siteUrl: 'https://gazirehber.wiki',
+      githubRepo: 'Squezilia/gazirehber',
+      guides: [guide],
+      clubs: [club],
+      links: [link],
+      apps: [app],
+    })
+    expect(fullOut).toContain('# Gazi Rehber — Tam İçerik Dökümü (llms-full.txt)')
+    expect(fullOut).toContain('#### OBS ve BYS Rehberi')
+    expect(fullOut).toContain('### Örnek Kulüp')
+    expect(fullOut).toContain('- [OBS](https://obs.gazi.edu.tr)')
+    expect(fullOut).toContain('### AGNO Hesaplayıcı')
+    expect(EMOJI_PATTERN.test(fullOut)).toBe(false)
   })
 })
 
@@ -250,6 +298,43 @@ describe('Accept: text/plain Nitro middleware', () => {
     expect(appendedHeaders).toContainEqual(['Vary', 'Accept'])
     expect(res).toContain('# OBS ve BYS Kullanım Rehberi')
     expect(res).toContain('İçerik metni.')
+  })
+
+  it('returns Content-Type: text/markdown; charset=utf-8 for Accept: text/markdown guide requests', async () => {
+    const res = await middleware({
+      method: 'GET',
+      url: '/rehber/obs-bys-rehberi',
+      accept: 'text/markdown, text/html;q=0.8',
+    })
+    expect(capturedHeaders['Content-Type']).toBe('text/markdown; charset=utf-8')
+    expect(appendedHeaders).toContainEqual(['Vary', 'Accept'])
+    expect(res).toContain('# OBS ve BYS Kullanım Rehberi')
+    expect(res).toContain('İçerik metni.')
+  })
+
+  it('serves direct .md URLs as text/markdown with noindex and canonical Link header even for browser Accept', async () => {
+    const res = await middleware({
+      method: 'GET',
+      url: '/rehber/obs-bys-rehberi.md',
+      accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+    })
+    expect(capturedHeaders['Content-Type']).toBe('text/markdown; charset=utf-8')
+    expect(capturedHeaders['X-Robots-Tag']).toBe('noindex, follow')
+    expect(capturedHeaders.Link).toBe('<https://gazirehber.wiki/rehber/obs-bys-rehberi>; rel="canonical"')
+    expect(res).toContain('# OBS ve BYS Kullanım Rehberi')
+    expect(res).toContain('İçerik metni.')
+  })
+
+  it('returns 404 text/markdown with noindex, nofollow when a .md guide does not exist', async () => {
+    mockGuide = null
+    const res = await middleware({
+      method: 'GET',
+      url: '/rehber/olmayan.md',
+    })
+    expect(capturedStatus).toBe(404)
+    expect(capturedHeaders['Content-Type']).toBe('text/markdown; charset=utf-8')
+    expect(capturedHeaders['X-Robots-Tag']).toBe('noindex, nofollow')
+    expect(res).toContain('404 Not Found')
   })
 
   it('returns 404 text/plain when requested guide does not exist', async () => {

@@ -18,6 +18,9 @@ export default defineNuxtConfig({
     sources: ['/api/__sitemap__/urls'],
     exclude: ['/api/**'],
   },
+  routeRules: {
+    '/llms-full.txt': { robots: 'noindex, follow' },
+  },
   css: ['~/assets/css/tailwind.css'],
   vite: {
     plugins: [

@@ -71,9 +71,10 @@ Gazi Üniversitesi öğrencilerinin (özellikle yeni başlayanların) akademik b
 │   │   │   └── search.get.ts
 │   │   └── report.post.ts      # Hata bildir / bilgi öner -> GitHub Issue açar
 │   ├── middleware/
-│   │   └── text-plain.ts       # Accept: text/plain içerik müzakeresi (AI ajanları için düz metin)
+│   │   └── text-plain.ts       # Accept: text/markdown | text/plain içerik müzakeresi ve *.md rotaları
 │   └── routes/
-│       └── llms.txt.ts         # Tüm rehberlerin LLM dostu düz metin çıktısı
+│       ├── llms.txt.ts         # Tüm rehberlerin LLM dostu özet dizini (/llms.txt)
+│       └── llms-full.txt.ts    # Tüm 4 koleksiyonun tek dosyada tam Markdown dökümü (/llms-full.txt)
 ├── shared/                     # İstemci ve sunucu ortak tip/Zod şemaları
 ├── tests/                      # Bun otomatik testleri
 ├── SECURITY.md                 # Açık kaynak sorumlu bildirim (Responsible Disclosure) politikası
@@ -224,10 +225,13 @@ Gazi Üniversitesi web sayfalarından veri toplayan veya topluluk katkısı haz�
 * `useRuntimeConfig().githubToken` (`NUXT_GITHUB_TOKEN` ile runtime'da override edilen, sadece ilgili repoda `issues: write` yetkili Fine-Grained PAT) kullanarak GitHub REST API üzerinden otomatik Issue açar (IP veya cihaz parmak izi hiçbir zaman Issue metnine yazılmaz).
 * Başarılı gönderimde kullanıcıya açılan Issue linki, kalan günlük anonim hak sayısı ve anlaşılır Türkçe onay mesajı; limit aşıldığında (HTTP 429) kalan katkıları doğrudan GitHub üzerinden göndermeye yönlendiren sade Türkçe uyarı gösterilir.
 
-### 5.7. AI & LLM Erişilebilirliği (`/llms.txt` & `Accept: text/plain`) ve Web Standartları
+### 5.7. AI & LLM Erişilebilirliği (`/llms.txt`, `/llms-full.txt`, `*.md` & `Accept: text/markdown`) ve Web Standartları
 * `server/routes/llms.txt.ts` üzerinden `Content-Type: text/plain; charset=utf-8` başlığı ile servis edilir; `@nuxt/content` koleksiyonlarından her istekte dinamik olarak üretilir.
-* Proje özeti, en başta ajanlar için `Accept: text/plain` kullanım yönergesi, tüm rehberlerin başlıkları, kısa açıklamaları ve tam URL'lerini (bağlantılar/uygulamalar/topluluklar sayılarıyla birlikte) standart `llms.txt` formatında dinamik olarak listeler.
-* `server/middleware/text-plain.ts` ile herhangi bir rehber veya dizin rotasına (`/`, `/rehber`, `/rehber/<slug>`, `/topluluklar`, `/topluluklar/<slug>`, `/baglantilar`, `/uygulamalar`, `/katki`) `Accept: text/plain` başlığıyla GET/HEAD isteği atıldığında `Vary: Accept` ve `Content-Type: text/plain; charset=utf-8` ile temiz düz metin / Markdown dönülür.
+* Proje özeti, en başta ajanlar için `.md` bağlantıları ile `Accept: text/markdown` / `Accept: text/plain` kullanım yönergesi, `/llms-full.txt` bağlantısı ve tüm rehberlerin `.md` URL'leri (bağlantılar/uygulamalar/topluluklar sayılarıyla birlikte) standart `llms.txt` formatında dinamik olarak listelenir.
+* `server/routes/llms-full.txt.ts` tüm 4 koleksiyonu (`rehber` tam gövdeleri, `topluluklar`, `baglantilar`, `uygulamalar`) tek dosyada Markdown olarak sunar (`Content-Type: text/plain; charset=utf-8`, `X-Robots-Tag: noindex, follow`).
+* `server/middleware/text-plain.ts` iki erişim biçimini birlikte destekler:
+  * **Doğrudan `.md` son eki:** `/index.md`, `/rehber.md`, `/rehber/<slug>.md`, `/topluluklar.md`, `/topluluklar/<slug>.md`, `/baglantilar.md`, `/uygulamalar.md`, `/katki.md` istekleri özel başlık gerekmeden `Content-Type: text/markdown; charset=utf-8`, `X-Robots-Tag: noindex, follow` ve `Link: <kanonik-url>; rel="canonical"` ile temiz Markdown döner.
+  * **İçerik müzakeresi:** Herhangi bir sayfa rotasına `Accept: text/markdown` veya `Accept: text/plain` başlığıyla GET/HEAD isteği atıldığında `Vary: Accept` ve istenen tipe uygun `Content-Type` (`text/markdown; charset=utf-8` veya `text/plain; charset=utf-8`) ile temiz Markdown / düz metin dönülür.
 * Güvenlik ve şeffaflık standartları için `public/.well-known/security.txt` (RFC 9116), `SECURITY.md` ve `public/humans.txt` dosyaları sunulur.
 * Arama motoru tarama ve indeksleme yönetimi için `@nuxtjs/robots` ve `@nuxtjs/sitemap` (`nuxt.config.ts` içinde `@nuxt/content` öncesinde) kullanılır:
   * `/robots.txt` dinamik olarak üretilir; `/api/report` ve `/api/__sitemap__/` yolları engellenir, `/api/content/*` ve `/llms.txt` erişime açık bırakılır, `botDetection: false` ile gereksiz istemci yükü engellenir ve `Sitemap: https://gazirehber.wiki/sitemap.xml` otomatik eklenir.

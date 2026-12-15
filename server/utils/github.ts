@@ -428,7 +428,8 @@ function normalizePath(path: string): string {
 function formatGuideLine(baseUrl: string, guide: LlmsGuideEntry): string {
   const title = guide.title.replace(/\r?\n+/g, ' ').trim()
   const description = guide.description.replace(/\r?\n+/g, ' ').trim()
-  const url = `${baseUrl}${normalizePath(guide.path)}`
+  const path = normalizePath(guide.path).replace(/\/+$/, '')
+  const url = `${baseUrl}${path}.md`
   const officialSuffix = guide.officialUrl?.trim()
     ? ` (Resmi Kaynak: ${guide.officialUrl.trim()})`
     : ''
@@ -449,12 +450,14 @@ export function formatLlmsTxt(params: LlmsTxtParams): string {
     '',
     '> Gazi Üniversitesi öğrencileri için akademik bürokrasi, kampüs yaşamı, öğrenci toplulukları, merkezi üniversite bağlantıları ve açık kaynaklı öğrenci araçları rehberi.',
     '',
-    '## Yapay Zeka Ajanları İçin Düz Metin Erişimi (`Accept: text/plain`)',
+    '## Yapay Zeka Ajanları İçin Markdown ve Düz Metin Erişimi',
     '',
-    'Bu sitedeki rehber ve dizin sayfalarına `Accept: text/plain` HTTP başlığı ile GET isteği gönderdiğinizde, sunucu HTML yerine doğrudan `Content-Type: text/plain; charset=utf-8` formatında temiz düz metin / Markdown döner.',
+    'Bu sitedeki tüm rehber ve dizin sayfalarına iki yolla doğrudan temiz Markdown / düz metin olarak erişebilirsiniz:',
     '',
-    `- Örnek: \`curl -H "Accept: text/plain" ${baseUrl}/rehber/obs-bys-rehberi\``,
-    '- Desteklenen yollar: `/`, `/rehber`, `/rehber/<slug>`, `/topluluklar`, `/topluluklar/<slug>`, `/baglantilar`, `/uygulamalar`, `/katki`',
+    `- Doğrudan \`.md\` bağlantısı (özel başlık gerekmez): \`${baseUrl}/rehber/obs-bys-rehberi.md\`, \`${baseUrl}/topluluklar.md\`, \`${baseUrl}/baglantilar.md\`, \`${baseUrl}/uygulamalar.md\``,
+    `- İçerik müzakeresi (\`Accept: text/markdown\` veya \`Accept: text/plain\`, \`Vary: Accept\`): \`curl -H "Accept: text/markdown" ${baseUrl}/rehber/obs-bys-rehberi\``,
+    `- Tek dosyada tüm site dökümü: [Tam İçerik Dökümü (llms-full.txt)](${baseUrl}/llms-full.txt)`,
+    '- Desteklenen yollar: `/`, `/rehber`, `/rehber/<slug>`, `/topluluklar`, `/topluluklar/<slug>`, `/baglantilar`, `/uygulamalar`, `/katki` (her biri `.md` son eki veya `Accept: text/markdown` / `Accept: text/plain` ile `Content-Type: text/markdown; charset=utf-8` veya `Content-Type: text/plain; charset=utf-8` döner)',
     '',
     '## Rehberler',
     '',
@@ -508,11 +511,12 @@ export function formatLlmsTxt(params: LlmsTxtParams): string {
   lines.push(
     '## Dizin ve Bölümler',
     '',
-    `- [Rehberler](${baseUrl}/rehber): Kategori bazlı tüm öğrenci rehberleri`,
-    `- [Öğrenci Toplulukları](${baseUrl}/topluluklar): Aktif öğrenci kulüpleri ve topluluk dizini${clubsNote}`,
-    `- [Resmi Bağlantılar](${baseUrl}/baglantilar): OBS, BYS, yemekhane ve merkezi üniversite portalları${linksNote}`,
-    `- [Uygulamalar ve Araçlar](${baseUrl}/uygulamalar): Öğrenci yapımı açık kaynak araçlar, resmi uygulamalar ve proje fikirleri${appsNote}`,
-    `- [Katkı ve Hata Bildirimi](${baseUrl}/katki): Bilgi güncellemesi, hata veya yeni uygulama önerisi gönderme formu`,
+    `- [Tam İçerik Dökümü (llms-full.txt)](${baseUrl}/llms-full.txt): Tüm rehberler, topluluklar, bağlantılar ve uygulamaların tek dosyada tam Markdown sürümü`,
+    `- [Rehberler](${baseUrl}/rehber.md): Kategori bazlı tüm öğrenci rehberleri`,
+    `- [Öğrenci Toplulukları](${baseUrl}/topluluklar.md): Aktif öğrenci kulüpleri ve topluluk dizini${clubsNote}`,
+    `- [Resmi Bağlantılar](${baseUrl}/baglantilar.md): OBS, BYS, yemekhane ve merkezi üniversite portalları${linksNote}`,
+    `- [Uygulamalar ve Araçlar](${baseUrl}/uygulamalar.md): Öğrenci yapımı açık kaynak araçlar, resmi uygulamalar ve proje fikirleri${appsNote}`,
+    `- [Katkı ve Hata Bildirimi](${baseUrl}/katki.md): Bilgi güncellemesi, hata veya yeni uygulama önerisi gönderme formu`,
     '',
   )
 
