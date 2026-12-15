@@ -1,0 +1,28 @@
+name: Gazi Açık Kaynak Topluluğu
+shortCode: GAK
+category: Teknoloji
+description: Gazi Üniversitesi öğrencilerinin açık kaynak yazılım projeleri geliştirdiği, Linux ve modern web teknolojileri üzerine atölyeler düzenlediği öğrenci topluluğu.
+about: Gazi Açık Kaynak Topluluğu; farklı fakültelerden yazılım, sistem yönetimi ve tasarıma ilgi duyan öğrencileri bir araya getirir. Dönem boyunca Git/GitHub iş akışları, Linux kurulum şenlikleri ve kampüs odaklı açık kaynak araçların geliştirildiği ortak çalışma oturumları düzenlenir.
+tags:
+  - acik-kaynak
+  - yazilim
+  - linux
+  - web
+isActive: true
+verifiedTerm: 2026 Güz
+verifiedAt: '2026-12-15'
+memberCount: 180+
+meetingSchedule: Çarşamba 17:30
+campus: Maltepe / Mühendislik Fakültesi
+events:
+  - date: '2026-12-24'
+    title: Git ve Açık Kaynak Katkı Atölyesi
+    location: Mühendislik Fakültesi Konferans Salonu
+    status: registration-open
+  - date: '2026-11-18'
+    title: Gazi Rehber Tanıtım ve Katkı Günü
+    location: Merkez Kampüs Kültür Merkezi
+    status: completed
+links:
+  github: https://github.com/Squezilia/gazirehber
+  website: https://gazirehber.wiki

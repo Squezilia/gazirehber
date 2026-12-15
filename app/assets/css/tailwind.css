@@ -1,0 +1,358 @@
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/geist-mono";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn-vue/tailwind.css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* Typography */
+  --font-sans: "DM Sans Variable", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Figma Brand Colors (13) */
+  --color-brand-primary: #113971;
+  --color-brand-primary-dark: #103063;
+  --color-brand-primary-deep: #0b2447;
+  --color-brand-primary-hover: #1a4b8f;
+  --color-brand-primary-soft: #f2f7fd;
+  --color-brand-primary-subtle: #e6effa;
+  --color-brand-sky: #bbe3fa;
+  --color-brand-sky-soft: #e8f6fe;
+  --color-brand-sky-subtle: #f4fbff;
+  --color-brand-sky-strong: #7cc7f0;
+  --color-brand-teal: #00a3b4;
+  --color-brand-teal-hover: #008b9a;
+  --color-brand-teal-soft: #e3f7f9;
+
+  /* Figma Surface Colors (6) */
+  --color-bg-page: #ffffff;
+  --color-bg-subtle: #f8fafc;
+  --color-bg-muted: #f1f5f9;
+  --color-bg-card: #ffffff;
+  --color-bg-sidebar: #f8fafc;
+  --color-bg-dark: #1e293b;
+
+  /* Figma Text Colors (6) */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-body: #475569;
+  --color-text-muted: #64748b;
+  --color-text-subtle: #94a3b8;
+  --color-text-inverse: #ffffff;
+
+  /* Figma Border Colors (4) */
+  --color-border-default: #e2e8f0;
+  --color-border-subtle: #f1f5f9;
+  --color-border-strong: #cbd5e1;
+  --color-border-brand: #113971;
+
+  /* Figma Status Colors (6) */
+  --color-status-success: #15803d;
+  --color-status-success-bg: #ecfdf5;
+  --color-status-warning: #b45309;
+  --color-status-warning-bg: #fffbeb;
+  --color-status-danger: #b91c1c;
+  --color-status-danger-bg: #fef2f2;
+
+  /* Figma Category Colors (10) */
+  --color-cat-bordo: #8b1e3f;
+  --color-cat-bordo-bg: #fdf2f5;
+  --color-cat-gold: #8e794e;
+  --color-cat-gold-bg: #fbf8f1;
+  --color-cat-olive: #5b6b4f;
+  --color-cat-olive-bg: #f3f6f1;
+  --color-cat-plum: #764271;
+  --color-cat-plum-bg: #f9f2f8;
+  --color-cat-slate: #526a7a;
+  --color-cat-slate-bg: #f1f5f7;
+
+  /* Figma Spacing Tokens (8) */
+  --spacing-page-x: 1.5rem;
+  --spacing-page-y: 2.5rem;
+  --spacing-section-gap: 3rem;
+  --spacing-card-padding: 1.25rem;
+  --spacing-card-gap: 1rem;
+  --spacing-nav-height: 4rem;
+  --spacing-sidebar-width: 16rem;
+  --spacing-container-max: 75rem;
+
+  /* Figma Radius Tokens (7 + shadcn scale) */
+  --radius-xs: 0.25rem;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-pill: 9999px;
+
+  /* Figma Shadows (2) */
+  --shadow-card: 0px 2px 8px 0px rgba(15, 23, 42, 0.06);
+  --shadow-modal: 0px 16px 40px -4px rgba(15, 23, 42, 0.16);
+
+  /* shadcn-vue Semantic Color Mappings */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+}
+
+:root {
+  /* GaziRehber Light-First shadcn-vue Tokens */
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #113971;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f7fd;
+  --secondary-foreground: #113971;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #e8f6fe;
+  --accent-foreground: #113971;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #113971;
+  --radius: 0.625rem;
+
+  /* Chart & Sidebar Tokens */
+  --chart-1: #113971;
+  --chart-2: #00a3b4;
+  --chart-3: #7cc7f0;
+  --chart-4: #8e794e;
+  --chart-5: #5b6b4f;
+  --sidebar: #f8fafc;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #113971;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8f6fe;
+  --sidebar-accent-foreground: #113971;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #113971;
+}
+
+.dark {
+  --background: #0b2447;
+  --foreground: #f8fafc;
+  --card: #103063;
+  --card-foreground: #f8fafc;
+  --popover: #103063;
+  --popover-foreground: #f8fafc;
+  --primary: #7cc7f0;
+  --primary-foreground: #0b2447;
+  --secondary: #1e293b;
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #1a4b8f;
+  --accent-foreground: #f8fafc;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.18);
+  --ring: #7cc7f0;
+  --sidebar: #0b2447;
+  --sidebar-foreground: #f8fafc;
+  --sidebar-primary: #7cc7f0;
+  --sidebar-primary-foreground: #0b2447;
+  --sidebar-accent: #1a4b8f;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: #7cc7f0;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-bg-page text-text-primary font-sans;
+  }
+}
+
+/* Gazi Rehber Guide Typography (.prose) */
+.prose {
+  --tw-prose-body: var(--color-text-body);
+  --tw-prose-headings: var(--color-brand-primary);
+  --tw-prose-lead: var(--color-text-secondary);
+  --tw-prose-links: var(--color-brand-primary);
+  --tw-prose-bold: var(--color-text-primary);
+  --tw-prose-counters: var(--color-brand-primary);
+  --tw-prose-bullets: var(--color-brand-teal);
+  --tw-prose-hr: var(--color-border-default);
+  --tw-prose-quotes: var(--color-text-secondary);
+  --tw-prose-quote-borders: var(--color-brand-teal);
+  --tw-prose-captions: var(--color-text-muted);
+  --tw-prose-code: var(--color-brand-primary-dark);
+  --tw-prose-pre-code: var(--color-text-inverse);
+  --tw-prose-pre-bg: var(--color-bg-dark);
+  --tw-prose-th-borders: var(--color-border-strong);
+  --tw-prose-td-borders: var(--color-border-default);
+  max-width: none;
+}
+
+.prose :where(h1, h2, h3, h4) {
+  color: var(--color-brand-primary);
+  font-family: var(--font-heading);
+  letter-spacing: -0.015em;
+  scroll-margin-top: 5.5rem;
+}
+
+.prose :where(h2) {
+  margin-top: 2.25rem;
+  margin-bottom: 0.875rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-weight: 700;
+}
+
+.prose :where(h3) {
+  margin-top: 1.75rem;
+  margin-bottom: 0.625rem;
+  font-weight: 600;
+}
+
+.prose :where(h2, h3, h4) > a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: inherit;
+}
+
+.prose :where(a):not(:where(h1, h2, h3, h4) > a) {
+  color: var(--color-brand-primary);
+  text-decoration-color: var(--color-brand-sky-strong);
+  text-underline-offset: 3px;
+  font-weight: 500;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.prose :where(a):not(:where(h1, h2, h3, h4) > a):hover {
+  color: var(--color-brand-teal-hover);
+  text-decoration-color: var(--color-brand-teal);
+}
+
+.prose :where(:not(pre) > code) {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-weight: 500;
+  color: var(--color-brand-primary-dark);
+  background-color: var(--color-brand-primary-soft);
+  border: 1px solid var(--color-brand-primary-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.125rem 0.4rem;
+}
+
+.prose :where(:not(pre) > code)::before,
+.prose :where(:not(pre) > code)::after {
+  content: none;
+}
+
+.prose :where(pre) {
+  font-family: var(--font-mono);
+  background-color: var(--color-bg-dark);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+}
+
+.prose :where(blockquote) {
+  font-style: normal;
+  background-color: var(--color-bg-subtle);
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--color-brand-teal);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 0.875rem 1.125rem;
+  color: var(--color-text-secondary);
+}
+
+.prose :where(blockquote p:first-of-type)::before,
+.prose :where(blockquote p:last-of-type)::after {
+  content: none;
+}
+
+.prose :where(table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  font-size: 0.925rem;
+}
+
+.prose :where(thead) {
+  background-color: var(--color-bg-subtle);
+}
+
+.prose :where(th) {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.prose :where(td) {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.prose :where(tbody tr:last-child td) {
+  border-bottom: none;
+}
+
+.prose :where(ul > li, ol > li) {
+  margin-top: 0.375rem;
+  margin-bottom: 0.375rem;
+}
+
+.prose :where(ol > li)::marker {
+  font-weight: 600;
+  color: var(--color-brand-primary);
+}

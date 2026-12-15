@@ -1,0 +1,11 @@
+name: AGNO ve Harf Notu Hesaplayıcı
+developer: Gazi Açık Kaynak Katkıcıları
+description: Gazi Üniversitesi 4'lük not sistemi ve dönemlik kredi ağırlıklarına göre hızlı dönem ortalaması ve AGNO simülasyonu yapmayı hedefleyen açık kaynak web aracı fikri.
+sourceType: student-oss
+status: fikir
+platforms:
+  - web
+repoUrl: https://github.com/Squezilia/gazirehber
+icon: calculator
+badgeText: Katkıcı Aranıyor
+ctaLabel: Detayları Gör

@@ -1,0 +1,264 @@
+# Gazi Rehber — Teknik Şartname (SPEC.md)
+
+## 1. Proje Özeti & Amaç
+Gazi Üniversitesi öğrencilerinin (özellikle yeni başlayanların) akademik bürokrasi, kampüs yaşamı, dilekçe/mazeret süreçleri, öğrenci toplulukları, merkezi üniversite bağlantıları ve açık kaynaklı öğrenci araçları/proje fikirleri hakkında güncel, doğrulanmış ve hızlı bilgiye ulaşmasını sağlayan **açık kaynaklı, statik/Markdown tabanlı web rehberi ve PWA**.
+
+* **Hedef:** Düşük bakım maliyetli, topluluk katkısına açık (GitHub PR & Issue tabanlı), yapay zeka ajanları tarafından okunabilir (`llms.txt`) ve okul ağı (Eduroam/ULAKBİM) kısıtlamalarına takılmadan çalışan hızlı bir platform.
+* **Kapsam Dışı (Out of Scope):** Kullanıcı girişi/üyelik sistemi, harici veritabanı (PostgreSQL/MongoDB), Headless CMS (Strapi vb.), ayrı backend servisleri (Elysia/Express).
+
+---
+
+## 2. Teknoloji Yığını (Tech Stack)
+
+| Katman | Teknoloji | Notlar |
+| :--- | :--- | :--- |
+| **Framework** | Nuxt 4 (Vue 3, TypeScript) | Native `app/` dizin yapısı, SSR/Hybrid veya Bun Nitro server |
+| **İçerik Motoru** | `@nuxt/content` **v3** | **KRİTİK:** Kesinlikle v3 syntax (`content.config.ts`, `queryCollection`) kullanılacak. Eski v2 (`queryContent`) yasak. |
+| **Stil & UI** | Tailwind CSS + `shadcn-vue` | Figma Auto Layout tasarımına birebir uyumlu, mobil öncelikli (mobile-first). |
+| **PWA** | `@vite-pwa/nuxt` | Offline temel önbellekleme ve telefona kurulum (Add to Home Screen). |
+| **Runtime** | Bun (veya Node 20+) | Sunucuda `bun run build` ve PM2 ile `bun .output/server/index.mjs`. |
+| **Hosting & Ağ** | Vulut VDS (Ubuntu) + Cloudflare Tunnel (`cloudflared`) | Okul internetinde engellenmemesi için Cloudflare Proxy/Tunnel üzerinden HTTPS. |
+
+---
+
+## 3. Klasör & Mimari Yapısı
+
+```text
+.
+├── app/
+│   ├── app.vue                 # Kök Vue uygulama kabuğu
+│   ├── error.vue               # Özel 404 & genel hata sayfası (Nuxt 4 error handler)
+│   ├── components/             # shadcn-vue ve özel bileşenler
+│   ├── composables/            # Otomatik içe aktarılan composable'lar
+│   ├── layouts/                # Sayfa düzenleri
+│   ├── pages/
+│   │   ├── index.vue           # Ana sayfa (Akıllı Arama + Hızlı Erişim Kartları)
+│   │   ├── rehber/
+│   │   │   ├── index.vue       # Kategori bazlı rehber listesi
+│   │   │   └── [...slug].vue   # Markdown detay sayfası (<ContentRenderer />)
+│   │   ├── topluluklar/
+│   │   │   ├── index.vue       # Filtrelenebilir topluluklar dizini
+│   │   │   └── [slug].vue      # Topluluk detay sayfası
+│   │   ├── baglantilar.vue     # Merkezi hizmet geçidi (resmi üniversite linkleri)
+│   │   ├── uygulamalar.vue     # Öğrenci yapımı araçlar, resmi uygulamalar & proje fikirleri
+│   │   └── katki.vue           # Hata bildir / bilgi veya uygulama öner formu
+│   └── utils/                  # İstemci yardımcı fonksiyonları
+├── content/
+│   ├── rehber/                 # Markdown (.md) formatında rehber yazıları
+│   │   ├── dilekce-surecleri.md
+│   │   ├── mazeret-sinavi.md
+│   │   ├── obs-bys-rehberi.md
+│   │   └── kampus-ulasim.md
+│   ├── topluluklar/            # YAML (.yml) formatında öğrenci toplulukları
+│   │   ├── bilgisayar-toplulugu.yml
+│   │   └── ...
+│   ├── baglantilar/            # YAML (.yml) formatında resmi hizmet/kampüs bağlantıları
+│   │   ├── obs.yml
+│   │   └── ...
+│   └── uygulamalar/            # YAML (.yml) formatında öğrenci araçları & proje fikirleri
+│       ├── agno-hesaplayici.yml
+│       └── ...
+├── public/                     # Statik dosyalar (PWA ikonları 192x192, 512x512 vb.)
+├── server/
+│   ├── api/
+│   │   └── report.post.ts      # Hata bildir / bilgi öner -> GitHub Issue açar
+│   └── routes/
+│       └── llms.txt.ts         # Tüm rehberlerin LLM dostu düz metin çıktısı
+├── shared/                     # İstemci ve sunucu ortak tip/Zod şemaları
+├── tests/                      # Bun otomatik testleri
+├── content.config.ts           # @nuxt/content v3 koleksiyon ve Zod şemaları
+├── nuxt.config.ts
+└── .env                        # NUXT_PUBLIC_SITE_URL, NUXT_PUBLIC_GITHUB_REPO, NUXT_GITHUB_TOKEN
+```
+
+---
+
+## 4. Veri Modelleri & `@nuxt/content` v3 Şeması
+
+### `content.config.ts`
+Tüm kod üreten ajanlar bu şemaya birebir uymak zorundadır:
+
+```ts
+import { defineContentConfig, defineCollection, z } from '@nuxt/content'
+
+export default defineContentConfig({
+  collections: {
+    rehber: defineCollection({
+      type: 'page',
+      source: 'rehber/**/*.md',
+      schema: z.object({
+        title: z.string(),
+        description: z.string(),
+        category: z.enum(['yeni-baslayanlar', 'burokrasi', 'kampus', 'akademik']),
+        officialUrl: z.string().url().optional(),
+        tags: z.array(z.string()).default([]),
+        updatedAt: z.string().optional() // YYYY-MM-DD
+      })
+    }),
+    topluluklar: defineCollection({
+      type: 'data',
+      source: 'topluluklar/**/*.yml',
+      schema: z.object({
+        name: z.string(),
+        shortCode: z.string().max(3).optional(), // 2-3 karakter monogram (yoksa baş harflerden üretilir)
+        category: z.string(), // Teknoloji, Kültür-Sanat, Spor, Kariyer vb.
+        description: z.string(),
+        about: z.string().optional(), // Detay sayfası için uzun açıklama
+        tags: z.array(z.string()).default([]),
+        isActive: z.boolean().default(true),
+        verifiedTerm: z.string().optional(), // örn. "2026 Güz"
+        verifiedAt: z.string().optional(), // YYYY-MM-DD
+        memberCount: z.string().optional(), // örn. "420+"
+        meetingSchedule: z.string().optional(), // örn. "Çarşamba 17:30"
+        campus: z.string().optional(), // örn. "Maltepe / Merkez Kampüs"
+        events: z.array(z.object({
+          date: z.string(), // YYYY-MM-DD
+          title: z.string(),
+          location: z.string(),
+          status: z.enum(['upcoming', 'registration-open', 'completed']).default('upcoming')
+        })).default([]),
+        links: z.object({
+          instagram: z.string().url().optional(),
+          website: z.string().url().optional(),
+          whatsapp: z.string().url().optional(),
+          discord: z.string().url().optional(),
+          github: z.string().url().optional(),
+          linkedin: z.string().url().optional()
+        }).optional()
+      })
+    }),
+    baglantilar: defineCollection({
+      type: 'data',
+      source: 'baglantilar/**/*.yml',
+      schema: z.object({
+        title: z.string(),
+        description: z.string(),
+        url: z.string().url(),
+        category: z.enum(['akademik', 'kampus', 'fakulte', 'burokrasi']),
+        featured: z.boolean().default(false),
+        order: z.number().int().optional()
+      })
+    }),
+    uygulamalar: defineCollection({
+      type: 'data',
+      source: 'uygulamalar/**/*.yml',
+      schema: z.object({
+        name: z.string(),
+        developer: z.string(), // örn. "Gazi Bilişim Ekibi", "Gazi Üniversitesi BİDB"
+        description: z.string(),
+        sourceType: z.enum(['student-oss', 'official']),
+        status: z.enum(['aktif', 'gelistiriliyor', 'fikir']).default('aktif'),
+        platforms: z.array(z.enum(['web', 'ios', 'android', 'telegram', 'rss', 'email'])).default(['web']),
+        url: z.string().url().optional(), // "fikir" aşamasındaki projelerde opsiyonel
+        repoUrl: z.string().url().optional(), // Açık kaynak öğrenci projeleri için GitHub linki
+        icon: z.string().optional(), // Tabler ikon adı (örn. "calculator", "tools-kitchen-2")
+        badgeText: z.string().optional(), // örn. "Ücretsiz · Öğrenci Doğrulaması Gerekmez"
+        ctaLabel: z.string().default('Aracı Aç')
+      })
+    })
+  }
+})
+```
+
+### Scraping ve İçerik Ajanları İçin Çıktı Kuralları
+Gazi Üniversitesi web sayfalarından veri toplayan veya topluluk katkısı hazırlayan ajanlar çıktıyı doğrudan aşağıdaki formatlarda kaydetmelidir:
+1. **Rehber Dosyaları (`content/rehber/<slug>.md`):**
+   * Dosya adları Türkçe karaktersiz, küçük harf ve tireli (`kebab-case`) olmalıdır.
+   * Frontmatter eksiksiz doldurulmalı, kaynak sayfanın resmi linki `officialUrl` alanına yazılmalıdır.
+   * İçerik gereksiz HTML/navigasyon kalıntılarından arındırılmış, temiz Markdown başlık hiyerarşisi (`##`, `###`) ve adım adım listelerle yazılmalıdır.
+2. **Topluluk Dosyaları (`content/topluluklar/<slug>.yml`):**
+   * Her topluluk ayrı `.yml` dosyası olarak kaydedilmelidir (GitHub PR ile kolay düzenleme için). Ek detay alanları (`about`, `events`, `campus`, `meetingSchedule`) opsiyoneldir; minimum geçerli kayıt için `name`, `category`, `description` yeterlidir.
+3. **Bağlantı Dosyaları (`content/baglantilar/<slug>.yml`):**
+   * Her resmi sistem veya hizmet ayrı `.yml` dosyası olarak kaydedilir; `url` alanı geçerli `https://` adres içermelidir.
+4. **Uygulama & Fikir Dosyaları (`content/uygulamalar/<slug>.yml`):**
+   * Her öğrenci aracı, resmi uygulama veya fikir aşamasındaki proje ayrı `.yml` dosyası olarak kaydedilir. `status: 'fikir'` veya `'gelistiriliyor'` olan kayıtlar için `url` zorunlu değildir; varsa `repoUrl` eklenir.
+
+---
+
+## 5. Temel Özellikler (MVP — Öncelik Sırasına Göre)
+
+### 5.1. Ana Sayfa: Akıllı Arama & Hızlı Erişim Kartları (`/`)
+* **Akıllı Arama:** `@nuxt/content` v3'ün `queryCollectionSearchSections('rehber')` fonksiyonu (isteğe bağlı `fuse.js` ile fuzzy search) kullanılarak tüm rehber başlıkları ve içerikleri anlık aranabilmelidir. Klavye kısayolu (`Cmd/Ctrl + K`) desteklenmelidir.
+* **Hızlı Erişim Kartları:** Öğrencilerin en sık aradığı 4-6 kritik konu (örn. OBS/BYS, Dilekçe & Mazeret, Kampüs Ulaşım, Topluluklar) tek tıkla erişilebilir kartlar halinde sunulmalıdır.
+
+### 5.2. Rehber Sayfaları (`/rehber` ve `/rehber/[...slug]`)
+* Kategori filtreleme (`yeni-baslayanlar`, `burokrasi`, `kampus`, `akademik`).
+* Detay sayfasında `<ContentRenderer :value="page" />` ile temiz tipografi (`@tailwindcss/typography` / `prose`), sağda/üstte İçindekiler (TOC) ve varsa "Resmi Kaynağa Git" (`officialUrl`) butonu.
+* Her rehberin altında "Bu sayfayı GitHub'da düzenle" (doğrudan repo'daki ilgili `.md` dosyasına link) ve "Hata Bildir" butonu yer almalıdır.
+
+### 5.3. Topluluklar Dizini & Detay Sayfası (`/topluluklar` ve `/topluluklar/[slug]`)
+* `queryCollection('topluluklar').all()` ile veriler çekilir.
+* Dizin (`/topluluklar`): Arama çubuğu + kategori filtresi + "Sadece Aktif Topluluklar" toggle'ı; kartlarda topluluk adı, kısa açıklama, aktiflik rozeti, sosyal medya linkleri ve detay sayfasına geçiş.
+* Detay (`/topluluklar/[slug]`): Breadcrumb (`Topluluklar / Kategori / Ad`), monogram/başlık, uzun açıklama (`about`), ilgi etiketleri (`tags`), yaklaşan/son etkinlikler (`events`), sağ kolonda iletişim/katılım kanalları (`links`), toplantı zamanı/kampüs/doğrulama tarihi ve `/katki?topic=<slug>` bağlantılı "Bilgi Eski mi? Güncelleme Öner" aksiyonu. Opsiyonel alanlar boşsa ilgili bölüm gizlenir.
+
+### 5.4. Merkezi Hizmet Geçidi — Bağlantılar (`/baglantilar`)
+* `queryCollection('baglantilar').all()` ile Gazi Üniversitesi'nin dağınık resmi portalları tek geçitte toplanır.
+* Kategori sekmeleri: `Tümü`, `Akademik Sistemler` (`akademik`), `Kampüs & Yaşam` (`kampus`), `Fakülte Duyuruları` (`fakulte`), `Bürokrasi & Destek` (`burokrasi`).
+* Kartlarda başlık, kısa açıklama, temiz alan adı/yol gösterimi ve dış bağlantı aksiyonu; üstte `/katki?type=broken-link` adresine yönlenen "Kırık Link / Yeni Bağlantı Öner" butonu.
+
+### 5.5. Uygulamalar, Öğrenci Araçları & Fikir Vitrini (`/uygulamalar`)
+* `queryCollection('uygulamalar').all()` ile öğrenci yapımı açık kaynak araçlar, resmi üniversite uygulamaları ve geliştirme/fikir aşamasındaki Gazi projeleri sergilenir.
+* Filtre sekmeleri: `Tümü`, `Öğrenci Yapımı · Açık Kaynak`, `Resmi Uygulamalar`, `Web Araçları`, `Mobil & Botlar`.
+* Durum rozetleri: `aktif`, `gelistiriliyor`, `fikir` (yeni öğrenci fikirlerinin duyurulup katkıcı bulması için mini kuluçka vitrini). Üstte `/katki?type=app-suggestion` bağlantılı "Uygulamanı / Fikrini Gönder" butonu.
+* **Mimari Kural:** Auth, veritabanı veya ayrı backend gerektiren öğrenci projeleri Gazi Rehber'in içine gömülmez; kendi repolarında geliştirilip bu sayfadan vitrinlenir. Yalnızca backend gerektirmeyen saf istemci-içi küçük hesaplayıcılar ileride opsiyonel olarak eklenebilir.
+
+### 5.6. Hata Bildir / Bilgi & Uygulama Öner Formu (`/katki` ve `POST /api/report`)
+* Kullanıcının form üzerinden (Sayfa/Konu, Tür: Hata Bildir / Yeni Bilgi Öner / Kırık Link / Uygulama & Fikir Öner, Açıklama, İsteğe bağlı İletişim) gönderim yapmasını sağlar; `?type=` ve `?topic=` sorgu parametreleriyle ön-doldurma desteklenir.
+* `server/api/report.post.ts` endpoint'i gelen veriyi doğrular (Zod) ve `useRuntimeConfig().githubToken` (`NUXT_GITHUB_TOKEN` ile runtime'da override edilen, sadece ilgili repoda `issues: write` yetkili Fine-Grained PAT) kullanarak GitHub REST API üzerinden otomatik Issue açar.
+* Başarılı gönderimde kullanıcıya açılan Issue'nun linki ve anlaşılır Türkçe onay mesajı, hatalı gönderimde geliştirici jargonu içermeyen sade Türkçe uyarı gösterilir.
+
+### 5.7. AI & LLM Erişilebilirliği (`/llms.txt`)
+* `server/routes/llms.txt.ts` üzerinden `Content-Type: text/plain; charset=utf-8` başlığı ile servis edilir.
+* Proje özeti, tüm rehberlerin başlıkları, kısa açıklamaları ve tam URL'lerini (varsa bağlantılar/uygulamalar dizin linkleriyle birlikte) standart `llms.txt` formatında dinamik olarak listeler.
+
+### 5.8. PWA Desteği & Boş Durum (Empty State) Standardı
+* `@vite-pwa/nuxt` ile `manifest.webmanifest` (uygulama adı, tema rengi, 192x192 ve 512x512 ikonlar) tanımlanır; `registerType: 'autoUpdate'` ile otomatik güncellenir.
+* **Boş Durum Kuralı:** Tüm dizin sayfaları (`/rehber`, `/topluluklar`, `/baglantilar`, `/uygulamalar`), koleksiyon henüz 0 kayıt içerdiğinde veya filtre eşleşmesi olmadığında kırık/boş ekran yerine sade Türkçe boş durum mesajı, filtre sıfırlama (filtre aktifse) ve `/katki` aksiyon butonu gösterir.
+* **404 & Hata Sayfası (`app/error.vue`):** Var olmayan rotalar, geçersiz `/rehber/[...slug]` veya `/topluluklar/[slug]` istekleri ve beklenmedik sunucu hataları geliştirici jargonu içermeyen özel Türkçe hata sayfasıyla karşılanır (`clearError({ redirect: '/' })` ile Ana Sayfaya Dön, Rehberlere Git ve `/katki?type=broken-link` Kırık Link Bildir aksiyonları).
+
+---
+
+## 6. Ortam Değişkenleri (`.env.example`)
+
+```env
+NUXT_PUBLIC_SITE_URL=https://gazirehber.wiki
+NUXT_PUBLIC_GITHUB_REPO=Squezilia/gazirehber
+NUXT_GITHUB_TOKEN=github_pat_xxxxxxxxxxxxx
+```
+
+* `nuxt.config.ts` içinde tüm `runtimeConfig` değerleri (özellikle `githubToken`) boş string (`''`) varsayılanıyla tanımlanır; `NUXT_*` ve `NUXT_PUBLIC_*` değişkenleri runtime'da otomatik override edilir. Private token asla `runtimeConfig.public` altına veya `process.env` ile build çıktısına gömülmez.
+
+---
+
+## 7. Deployment & Altyapı (Vulut VDS + Cloudflare Tunnel)
+
+1. **Sunucu Hazırlığı:**
+   * 4 GB Swap alanı oluştur (build sırasında OOM önlemek için).
+   * Bun ve PM2 kur.
+2. **Uygulama Ayağa Kaldırma:**
+   ```bash
+   git clone <REPO_URL>
+   cd gazi-rehber
+   bun install
+   bun run build
+   pm2 start "bun .output/server/index.mjs" --name gazi-rehber
+   pm2 save
+   ```
+3. **Ağ & HTTPS:**
+   * Sunucuya `cloudflared` kur ve Cloudflare Zero Trust Dashboard'dan alınan token ile servis olarak başlat.
+   * Public Hostname olarak domain'i `http://localhost:3000` adresine yönlendir. (Sunucuda 80/443 portu açmaya veya Nginx/Caddy/Certbot kurmaya gerek yoktur.)
+
+---
+
+## 8. Teslim Öncesi Kabul Kriterleri (Checklist)
+- [ ] Ana sayfada akıllı arama çalışıyor ve ilgili rehbere yönlendiriyor.
+- [ ] `/rehber` kategori listesi ve `/rehber/[...slug]` detay sayfası eksiksiz görüntüleniyor.
+- [ ] `/topluluklar` kategori ve aktiflik durumuna göre filtreleniyor; `/topluluklar/[slug]` detay sayfası çalışıyor.
+- [ ] `/baglantilar` kategori sekmeleriyle filtreleniyor ve dış linkler doğru açılıyor.
+- [ ] `/uygulamalar` kaynak/platform sekmeleriyle filtreleniyor; `aktif` / `gelistiriliyor` / `fikir` rozetleri düzgün görünüyor.
+- [ ] Henüz içeriği olmayan (0 kayıtlı) koleksiyon sayfalarında temiz Türkçe boş durum ve `/katki` yönlendirmesi görünüyor.
+- [ ] Var olmayan bir URL'ye gidildiğinde `app/error.vue` özel Türkçe 404 sayfası düzgün render oluyor.
+- [ ] Hata bildir / öneri formu gönderildiğinde GitHub reposunda gerçek bir Issue oluşuyor.
+- [ ] `/llms.txt` endpoint'i 200 OK ve temiz metin dönüyor.
+- [ ] Site mobilde düzgün görünüyor ve PWA olarak kurulabiliyor.
+- [ ] Okul interneti (Eduroam) üzerinden Cloudflare Tunnel ile sorunsuz erişiliyor.
